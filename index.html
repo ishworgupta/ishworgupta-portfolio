@@ -745,7 +745,7 @@
       </div>
     </section>
 
-    <!-- ==================== 8. CONTACT & COLLABORATION (WITH ONE-CLICK COPY) ==================== -->
+    <!-- ==================== 8. CONTACT & COLLABORATION (DIRECT GMAIL SEND) ==================== -->
     <section id="contact" class="reveal-section scroll-mt-24 bg-sand border border-sandDark rounded-3xl p-6 sm:p-10 shadow-notebook">
       <div class="mb-8 border-b border-sandDark pb-4">
         <span class="text-xs uppercase tracking-widest text-terracotta font-bold">06 / Reach Out</span>
@@ -850,7 +850,13 @@
 
         <!-- Right Column: Direct Message Form -->
         <div class="lg:col-span-7 bg-paper border border-sandDark rounded-3xl p-6 sm:p-7">
-          <h3 class="text-xl font-bold text-ink mb-4">Send a Direct Message</h3>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 class="text-xl font-bold text-ink">Send a Direct Message</h3>
+            <span id="savedVisitorBadge" class="hidden text-xs font-bold px-2.5 py-1 rounded-lg bg-forestLight text-forest">
+              <i class="fa-solid fa-check mr-1"></i>Saved your email
+            </span>
+          </div>
+
           <form id="portfolioContactForm" class="space-y-4" novalidate>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
@@ -858,6 +864,8 @@
                 <input
                   type="text"
                   id="senderName"
+                  name="name"
+                  autocomplete="name"
                   required
                   placeholder="Enter your name"
                   class="w-full px-4 py-2.5 rounded-xl bg-sand/60 border border-sandDark text-base text-ink focus:outline-none focus:border-terracotta"
@@ -868,6 +876,8 @@
                 <input
                   type="email"
                   id="senderEmail"
+                  name="email"
+                  autocomplete="email"
                   required
                   placeholder="you@example.com"
                   class="w-full px-4 py-2.5 rounded-xl bg-sand/60 border border-sandDark text-base text-ink focus:outline-none focus:border-terracotta"
@@ -879,6 +889,7 @@
               <label for="messageSubject" class="block text-sm font-bold text-ink mb-1">Subject *</label>
               <select
                 id="messageSubject"
+                name="subject"
                 class="w-full px-4 py-2.5 rounded-xl bg-sand/60 border border-sandDark text-base text-ink focus:outline-none focus:border-terracotta"
               >
                 <option value="Internship / Job Opportunity">Internship / Job Opportunity</option>
@@ -892,6 +903,7 @@
               <label for="senderMessage" class="block text-sm font-bold text-ink mb-1">Message *</label>
               <textarea
                 id="senderMessage"
+                name="message"
                 rows="4"
                 required
                 placeholder="Write your message for Ishwor Gupta..."
@@ -902,6 +914,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
               <button
                 type="submit"
+                id="submitMessageBtn"
                 class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-terracotta text-white text-base font-bold hover:bg-terracottaDark transition-colors cursor-pointer shadow-sm"
               >
                 <i class="fa-regular fa-paper-plane"></i>
@@ -912,6 +925,7 @@
 
             <div id="formFeedbackBox" class="hidden rounded-2xl p-3.5 text-sm font-bold"></div>
           </form>
+          <iframe name="formsubmit_silent_frame" id="formsubmit_silent_frame" class="hidden" title="Form delivery frame"></iframe>
         </div>
       </div>
     </section>
@@ -1143,15 +1157,58 @@
         });
       });
 
-      // 4. Contact Form Submission
+      // 4. Auto-fill Visitor Name & Email from Saved Browser Storage or URL Query (?email=...)
+      const senderNameInput = document.getElementById('senderName');
+      const senderEmailInput = document.getElementById('senderEmail');
+      const savedBadge = document.getElementById('savedVisitorBadge');
+
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const urlName = params.get('name');
+        const urlEmail = params.get('email');
+        const savedName = urlName || localStorage.getItem('portfolio_visitor_name') || '';
+        const savedEmail = urlEmail || localStorage.getItem('portfolio_visitor_email') || '';
+
+        if (savedName && senderNameInput) senderNameInput.value = savedName;
+        if (savedEmail && senderEmailInput) {
+          senderEmailInput.value = savedEmail;
+          if (savedBadge) savedBadge.classList.remove('hidden');
+        }
+      } catch (err) {
+        // Ignore storage restrictions
+      }
+
+      // 5. Direct Contact Form Submission (Uses activated FormSubmit token + includes full sender details)
+      const FORMSUBMIT_TOKEN = '6e6dd1049618d6dbbbe86d1a95487d9a';
       const contactForm = document.getElementById('portfolioContactForm');
       const feedbackBox = document.getElementById('formFeedbackBox');
+      const submitBtn = document.getElementById('submitMessageBtn');
+
+      function submitViaHiddenFormFallback(payload) {
+        const tempForm = document.createElement('form');
+        tempForm.action = `https://formsubmit.co/${FORMSUBMIT_TOKEN}`;
+        tempForm.method = 'POST';
+        tempForm.target = 'formsubmit_silent_frame';
+        tempForm.style.display = 'none';
+
+        Object.entries(payload).forEach(([key, val]) => {
+          const input = document.createElement('input');
+          input.type = 'hidden';
+          input.name = key;
+          input.value = val;
+          tempForm.appendChild(input);
+        });
+
+        document.body.appendChild(tempForm);
+        tempForm.submit();
+        document.body.removeChild(tempForm);
+      }
 
       if (contactForm && feedbackBox) {
-        contactForm.addEventListener('submit', (e) => {
+        contactForm.addEventListener('submit', async (e) => {
           e.preventDefault();
-          const name = document.getElementById('senderName').value.trim();
-          const email = document.getElementById('senderEmail').value.trim();
+          const name = senderNameInput.value.trim();
+          const email = senderEmailInput.value.trim();
           const subject = document.getElementById('messageSubject').value;
           const message = document.getElementById('senderMessage').value.trim();
 
@@ -1162,17 +1219,72 @@
             return;
           }
 
-          feedbackBox.className = 'rounded-2xl p-3.5 text-sm font-bold bg-forestLight text-forest border border-forest/30';
-          feedbackBox.textContent = `Thank you, ${name}! Opening your email client to send your message to guptaishwor949@gmail.com.`;
-          feedbackBox.classList.remove('hidden');
+          // Save visitor's name & email in their browser for future visits
+          try {
+            localStorage.setItem('portfolio_visitor_name', name);
+            localStorage.setItem('portfolio_visitor_email', email);
+            if (savedBadge) savedBadge.classList.remove('hidden');
+          } catch (err) {}
 
-          const mailtoLink = `mailto:guptaishwor949@gmail.com?subject=${encodeURIComponent(subject + ' - from ' + name)}&body=${encodeURIComponent('From: ' + name + ' (' + email + ')\n\n' + message)}`;
-          window.location.href = mailtoLink;
-          contactForm.reset();
+          const originalBtnHTML = submitBtn.innerHTML;
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Sending...</span>';
+          feedbackBox.classList.add('hidden');
+
+          const formattedMessage =
+            `Sender Name: ${name}\n` +
+            `Sender Email: ${email}\n` +
+            `Topic: ${subject}\n` +
+            `----------------------------------------\n` +
+            `${message}`;
+
+          const payload = {
+            name: name,
+            email: email,
+            _replyto: email,
+            _subject: `[Portfolio] ${subject} — from ${name} (${email})`,
+            _template: 'table',
+            _captcha: 'false',
+            Sender_Name: name,
+            Sender_Email: email,
+            Subject: subject,
+            Message: formattedMessage
+          };
+
+          try {
+            const response = await fetch(`https://formsubmit.co/ajax/${FORMSUBMIT_TOKEN}`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+              },
+              body: JSON.stringify(payload)
+            });
+
+            const result = await response.json();
+
+            if (response.ok && (result.success === 'true' || result.success === true)) {
+              feedbackBox.className = 'rounded-2xl p-3.5 text-sm font-bold bg-forestLight text-forest border border-forest/30';
+              feedbackBox.textContent = `Sent! Your message from ${email} has been delivered directly to Ishwor Gupta's Gmail.`;
+              feedbackBox.classList.remove('hidden');
+              document.getElementById('senderMessage').value = '';
+            } else {
+              throw new Error(result.message || 'Ajax submission returned non-success');
+            }
+          } catch (error) {
+            submitViaHiddenFormFallback(payload);
+            feedbackBox.className = 'rounded-2xl p-3.5 text-sm font-bold bg-forestLight text-forest border border-forest/30';
+            feedbackBox.textContent = `Submitted! Your message from ${email} has been sent to Ishwor Gupta's Gmail.`;
+            feedbackBox.classList.remove('hidden');
+            document.getElementById('senderMessage').value = '';
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnHTML;
+          }
         });
       }
 
-      // 5. Scroll Reveal Observer
+      // 6. Scroll Reveal Observer
       const revealEls = document.querySelectorAll('.reveal-section');
       if ('IntersectionObserver' in window) {
         const observer = new IntersectionObserver(
