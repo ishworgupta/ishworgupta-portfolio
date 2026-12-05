@@ -149,7 +149,7 @@
         </div>
       </a>
 
-      <!-- Desktop Menu (About Me & Education separated; no LinkedIn link in nav bar) -->
+      <!-- Desktop Menu -->
       <nav class="hidden md:flex items-center gap-6 text-base font-medium text-inkMuted">
         <a href="#about" class="hover:text-terracotta transition-colors">About Me</a>
         <a href="#education" class="hover:text-terracotta transition-colors">Education</a>
@@ -309,10 +309,9 @@
         </div>
       </div>
 
-      <!-- Right Column: Permanent Profile Photo Card ('profile.png' / 'profile.jpg' in same folder) -->
+      <!-- Right Column: Permanent Profile Photo Card -->
       <div class="lg:col-span-5 flex justify-center">
         <div class="w-full max-w-sm bg-sand border border-sandDark rounded-3xl p-4 sm:p-5 shadow-photo relative">
-          <!-- Notebook Window Header -->
           <div class="flex items-center justify-between pb-3 mb-3 border-b border-sandDark">
             <div class="flex items-center gap-1.5">
               <span class="w-2.5 h-2.5 rounded-full bg-terracotta/80"></span>
@@ -323,7 +322,6 @@
             <span class="text-xs px-2.5 py-0.5 rounded-md bg-forestLight text-forest font-bold">2nd Year</span>
           </div>
 
-          <!-- Permanent Portrait Frame (Automatically loads profile.png, or falls back to profile.jpg) -->
           <div class="relative aspect-[4/4.3] w-full rounded-2xl overflow-hidden bg-white border border-sandDark flex items-center justify-center">
             <img
               id="profilePhoto"
@@ -334,7 +332,6 @@
               class="w-full h-full object-cover object-top"
             />
 
-            <!-- Fallback Portrait (shown only if neither profile.png nor profile.jpg is in the same folder) -->
             <div id="fallbackPortrait" class="hidden w-full h-full flex flex-col items-center justify-center p-5 text-center bg-gradient-to-b from-[#F5EFE6] to-[#E8DFD1]">
               <svg viewBox="0 0 200 200" class="w-36 h-36 mb-2" aria-hidden="true">
                 <circle cx="100" cy="100" r="88" fill="#FAF8F5" stroke="#E2DDD3" stroke-width="3" />
@@ -350,7 +347,6 @@
             </div>
           </div>
 
-          <!-- Caption Strip Below Photo -->
           <div class="mt-3.5 bg-paper rounded-2xl p-3 border border-sandDark flex items-center justify-between text-xs">
             <div>
               <p class="font-bold text-sm text-ink">Ishwor Gupta</p>
@@ -370,7 +366,7 @@
       </div>
     </section>
 
-    <!-- ==================== 3. ABOUT ME SECTION (SEPARATED) ==================== -->
+    <!-- ==================== 3. ABOUT ME SECTION ==================== -->
     <section id="about" class="reveal-section scroll-mt-24 space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b-2 border-sandDark pb-3">
         <div>
@@ -401,7 +397,7 @@
       </div>
     </section>
 
-    <!-- ==================== 4. EDUCATION SECTION (SEPARATED) ==================== -->
+    <!-- ==================== 4. EDUCATION SECTION ==================== -->
     <section id="education" class="reveal-section scroll-mt-24 space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b-2 border-sandDark pb-3">
         <div>
@@ -422,7 +418,6 @@
             </div>
             <h3 class="text-2xl font-bold text-ink pt-1">Bachelor in Computer Engineering</h3>
 
-            <!-- College Name + Official College Website Link -->
             <div class="flex flex-wrap items-center gap-3 pt-0.5">
               <p class="text-lg font-bold text-terracotta">Mega College of Engineering</p>
               <a
@@ -456,7 +451,7 @@
       </div>
     </section>
 
-    <!-- ==================== 5. TECHNICAL & LEADERSHIP SKILLS (FILTERABLE) ==================== -->
+    <!-- ==================== 5. TECHNICAL & LEADERSHIP SKILLS ==================== -->
     <section id="skills" class="reveal-section scroll-mt-24 space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b-2 border-sandDark pb-3">
         <div>
@@ -464,7 +459,6 @@
           <h2 class="text-2xl sm:text-3xl font-bold text-ink mt-1">Technical &amp; Leadership Skills</h2>
         </div>
 
-        <!-- Interactive Skill Filter Tabs -->
         <div class="inline-flex p-1 rounded-xl bg-sand border border-sandDark self-start">
           <button type="button" data-filter="all" class="skill-tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-ink text-paper transition-colors cursor-pointer">
             All Skills
@@ -571,7 +565,7 @@
       </div>
     </section>
 
-    <!-- ==================== 6. FEATURED PROJECT (PU NOTES BLOG + PREVIEW DRAWER) ==================== -->
+    <!-- ==================== 6. FEATURED PROJECT ==================== -->
     <section id="projects" class="reveal-section scroll-mt-24 space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b-2 border-sandDark pb-3">
         <div>
@@ -621,7 +615,6 @@
             </p>
           </div>
 
-          <!-- Action Buttons -->
           <div class="flex flex-wrap items-center gap-3 shrink-0">
             <a
               href="https://pucomputerengineeringnotes.blogspot.com/"
@@ -644,7 +637,6 @@
           </div>
         </div>
 
-        <!-- Expandable Notes Portal Structure Drawer -->
         <div id="notesPreviewDrawer" class="hidden mt-6 pt-6 border-t border-sandDark">
           <p class="text-sm font-bold text-forest mb-3">PU Computer Engineering Notes &mdash; Organized Resource Categories:</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
@@ -677,7 +669,6 @@
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <!-- Role 1: Vice President — Mega Computing Club -->
         <div class="notebook-card bg-sand border border-sandDark rounded-3xl p-6 flex flex-col justify-between space-y-4">
           <div class="space-y-3">
             <div class="w-11 h-11 rounded-xl bg-terracotta text-white flex items-center justify-center text-lg">
@@ -700,7 +691,6 @@
           </div>
         </div>
 
-        <!-- Role 2: Class Representative (CR) -->
         <div class="notebook-card bg-sand border border-sandDark rounded-3xl p-6 flex flex-col justify-between space-y-4">
           <div class="space-y-3">
             <div class="w-11 h-11 rounded-xl bg-forest text-white flex items-center justify-center text-lg">
@@ -723,7 +713,6 @@
           </div>
         </div>
 
-        <!-- Role 3: Social Media Handler -->
         <div class="notebook-card bg-sand border border-sandDark rounded-3xl p-6 flex flex-col justify-between space-y-4">
           <div class="space-y-3">
             <div class="w-11 h-11 rounded-xl bg-ink text-paper flex items-center justify-center text-lg">
@@ -745,7 +734,7 @@
       </div>
     </section>
 
-    <!-- ==================== 8. CONTACT & COLLABORATION (DIRECT GMAIL SEND) ==================== -->
+    <!-- ==================== 8. CONTACT & COLLABORATION (WEB3FORMS DIRECT GMAIL) ==================== -->
     <section id="contact" class="reveal-section scroll-mt-24 bg-sand border border-sandDark rounded-3xl p-6 sm:p-10 shadow-notebook">
       <div class="mb-8 border-b border-sandDark pb-4">
         <span class="text-xs uppercase tracking-widest text-terracotta font-bold">06 / Reach Out</span>
@@ -758,7 +747,6 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <!-- Left Column: Direct Emails with Copy Buttons & Phone -->
         <div class="lg:col-span-5 space-y-3.5">
-          <!-- Personal Email -->
           <div class="bg-paper border border-sandDark rounded-2xl p-4 flex items-center justify-between gap-3">
             <div class="min-w-0">
               <span class="text-xs uppercase tracking-wider text-terracotta font-bold block">Personal Email</span>
@@ -775,7 +763,6 @@
             </button>
           </div>
 
-          <!-- Club Email -->
           <div class="bg-paper border border-sandDark rounded-2xl p-4 flex items-center justify-between gap-3">
             <div class="min-w-0">
               <span class="text-xs uppercase tracking-wider text-forest font-bold block">Mega Computing Club Email</span>
@@ -792,7 +779,6 @@
             </button>
           </div>
 
-          <!-- College Email -->
           <div class="bg-paper border border-sandDark rounded-2xl p-4 flex items-center justify-between gap-3">
             <div class="min-w-0">
               <span class="text-xs uppercase tracking-wider text-inkMuted font-bold block">College Email</span>
@@ -809,7 +795,6 @@
             </button>
           </div>
 
-          <!-- Phone -->
           <div class="bg-paper border border-sandDark rounded-2xl p-4 flex items-center justify-between gap-3">
             <div>
               <span class="text-xs uppercase tracking-wider text-inkMuted font-bold block">Phone / WhatsApp</span>
@@ -825,7 +810,6 @@
             </a>
           </div>
 
-          <!-- Social Icon Bar -->
           <div class="pt-2">
             <span class="text-xs font-bold text-inkMuted block mb-2">Social &amp; Academic Profiles:</span>
             <div class="flex flex-wrap gap-2.5">
@@ -886,7 +870,7 @@
             </div>
 
             <div>
-              <label for="messageSubject" class="block text-sm font-bold text-ink mb-1">Subject *</label>
+              <label for="messageSubject" class="block text-sm font-bold text-ink mb-1">Subject / Reason for Message *</label>
               <select
                 id="messageSubject"
                 name="subject"
@@ -920,12 +904,11 @@
                 <i class="fa-regular fa-paper-plane"></i>
                 <span>Send Message</span>
               </button>
-              <span class="text-xs text-inkMuted">Reaches <strong class="text-ink">guptaishwor949@gmail.com</strong></span>
+              <span class="text-xs text-inkMuted">Direct delivery to <strong class="text-ink">guptaishwor949@gmail.com</strong></span>
             </div>
 
-            <div id="formFeedbackBox" class="hidden rounded-2xl p-3.5 text-sm font-bold"></div>
+            <div id="formFeedbackBox" class="hidden rounded-2xl p-4 text-sm font-bold"></div>
           </form>
-          <iframe name="formsubmit_silent_frame" id="formsubmit_silent_frame" class="hidden" title="Form delivery frame"></iframe>
         </div>
       </div>
     </section>
@@ -958,7 +941,6 @@
     aria-labelledby="resumeModalTitle"
   >
     <div id="resumeContainer" class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl border border-gray-300 overflow-hidden my-auto">
-      <!-- Top Action Bar (Hidden when printing) -->
       <div class="no-print bg-sand px-5 py-3.5 border-b border-sandDark flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2">
           <span class="w-2.5 h-2.5 rounded-full bg-forest"></span>
@@ -983,9 +965,7 @@
         </div>
       </div>
 
-      <!-- Single-Column Resume Document (Times New Roman) -->
       <div id="resumePrintableArea" class="p-6 sm:p-10 text-gray-900 text-sm leading-relaxed max-h-[82vh] overflow-y-auto" style="font-family: 'Times New Roman', Times, Georgia, serif;">
-        <!-- Header -->
         <div class="text-center border-b-2 border-gray-900 pb-3.5">
           <h1 class="text-2xl sm:text-3xl font-bold tracking-wide uppercase text-gray-900">ISHWOR GUPTA</h1>
           <p class="text-xs sm:text-sm font-bold text-gray-800 mt-1">
@@ -1001,7 +981,6 @@
           </p>
         </div>
 
-        <!-- Summary -->
         <div class="mt-4">
           <h2 class="text-sm font-bold uppercase tracking-wider text-gray-900 border-b border-gray-400 pb-0.5">Summary</h2>
           <p class="mt-2 text-xs sm:text-sm text-gray-800 leading-relaxed">
@@ -1009,7 +988,6 @@
           </p>
         </div>
 
-        <!-- Education -->
         <div class="mt-4">
           <h2 class="text-sm font-bold uppercase tracking-wider text-gray-900 border-b border-gray-400 pb-0.5">Education</h2>
           <div class="mt-2">
@@ -1024,7 +1002,6 @@
           </div>
         </div>
 
-        <!-- Technical & Leadership Skills -->
         <div class="mt-4">
           <h2 class="text-sm font-bold uppercase tracking-wider text-gray-900 border-b border-gray-400 pb-0.5">Skills</h2>
           <ul class="mt-2 space-y-1 text-xs sm:text-sm text-gray-800 list-disc list-inside">
@@ -1033,7 +1010,6 @@
           </ul>
         </div>
 
-        <!-- Projects -->
         <div class="mt-4">
           <h2 class="text-sm font-bold uppercase tracking-wider text-gray-900 border-b border-gray-400 pb-0.5">Projects</h2>
           <div class="mt-2">
@@ -1050,7 +1026,6 @@
           </div>
         </div>
 
-        <!-- Leadership & Campus Roles -->
         <div class="mt-4">
           <h2 class="text-sm font-bold uppercase tracking-wider text-gray-900 border-b border-gray-400 pb-0.5">Leadership &amp; Campus Roles</h2>
           <ul class="mt-2 space-y-2 text-xs sm:text-sm text-gray-800 list-disc list-inside">
@@ -1174,34 +1149,21 @@
           senderEmailInput.value = savedEmail;
           if (savedBadge) savedBadge.classList.remove('hidden');
         }
-      } catch (err) {
-        // Ignore storage restrictions
-      }
+      } catch (err) {}
 
-      // 5. Direct Contact Form Submission (Uses activated FormSubmit token + includes full sender details)
-      const FORMSUBMIT_TOKEN = '6e6dd1049618d6dbbbe86d1a95487d9a';
+      // 5. Direct Contact Form via Web3Forms (Sends directly to guptaishwor949@gmail.com)
+      const WEB3FORMS_ACCESS_KEY = '5bf4de0f-7d93-45a8-99dc-24adf9adeee3';
       const contactForm = document.getElementById('portfolioContactForm');
       const feedbackBox = document.getElementById('formFeedbackBox');
       const submitBtn = document.getElementById('submitMessageBtn');
 
-      function submitViaHiddenFormFallback(payload) {
-        const tempForm = document.createElement('form');
-        tempForm.action = `https://formsubmit.co/${FORMSUBMIT_TOKEN}`;
-        tempForm.method = 'POST';
-        tempForm.target = 'formsubmit_silent_frame';
-        tempForm.style.display = 'none';
-
-        Object.entries(payload).forEach(([key, val]) => {
-          const input = document.createElement('input');
-          input.type = 'hidden';
-          input.name = key;
-          input.value = val;
-          tempForm.appendChild(input);
-        });
-
-        document.body.appendChild(tempForm);
-        tempForm.submit();
-        document.body.removeChild(tempForm);
+      function showStatusMessage(type, htmlContent) {
+        feedbackBox.className =
+          type === 'success'
+            ? 'rounded-2xl p-4 text-sm font-bold bg-forestLight text-forest border border-forest/30 space-y-1'
+            : 'rounded-2xl p-4 text-sm font-bold bg-terracotta/15 text-terracottaDark border border-terracotta/30 space-y-1';
+        feedbackBox.innerHTML = htmlContent;
+        feedbackBox.classList.remove('hidden');
       }
 
       if (contactForm && feedbackBox) {
@@ -1212,14 +1174,18 @@
           const subject = document.getElementById('messageSubject').value;
           const message = document.getElementById('senderMessage').value.trim();
 
+          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
           if (!name || !email || !message) {
-            feedbackBox.className = 'rounded-2xl p-3.5 text-sm font-bold bg-terracotta/15 text-terracottaDark border border-terracotta/30';
-            feedbackBox.textContent = 'Please fill in your name, email, and message before sending.';
-            feedbackBox.classList.remove('hidden');
+            showStatusMessage('error', 'Status: Not Sent — कृपया आफ्नो नाम, जिमेल र म्यासेज अनिवार्य भर्नुहोस्।');
             return;
           }
 
-          // Save visitor's name & email in their browser for future visits
+          if (!emailRegex.test(email)) {
+            showStatusMessage('error', 'Status: Not Sent — कृपया सही जिमेल ठेगाना (उदाहरण: name@gmail.com) राख्नुहोस्।');
+            return;
+          }
+
           try {
             localStorage.setItem('portfolio_visitor_name', name);
             localStorage.setItem('portfolio_visitor_email', email);
@@ -1231,28 +1197,20 @@
           submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Sending...</span>';
           feedbackBox.classList.add('hidden');
 
-          const formattedMessage =
-            `Sender Name: ${name}\n` +
-            `Sender Email: ${email}\n` +
-            `Topic: ${subject}\n` +
-            `----------------------------------------\n` +
-            `${message}`;
-
           const payload = {
-            name: name,
+            access_key: WEB3FORMS_ACCESS_KEY,
+            subject: `Portfolio Message (${subject}) from ${name} <${email}>`,
+            from_name: name,
             email: email,
-            _replyto: email,
-            _subject: `[Portfolio] ${subject} — from ${name} (${email})`,
-            _template: 'table',
-            _captcha: 'false',
+            replyto: email,
             Sender_Name: name,
             Sender_Email: email,
-            Subject: subject,
-            Message: formattedMessage
+            Reason_For_Message: subject,
+            message: message
           };
 
           try {
-            const response = await fetch(`https://formsubmit.co/ajax/${FORMSUBMIT_TOKEN}`, {
+            const response = await fetch('https://api.web3forms.com/submit', {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
@@ -1263,20 +1221,27 @@
 
             const result = await response.json();
 
-            if (response.ok && (result.success === 'true' || result.success === true)) {
-              feedbackBox.className = 'rounded-2xl p-3.5 text-sm font-bold bg-forestLight text-forest border border-forest/30';
-              feedbackBox.textContent = `Sent! Your message from ${email} has been delivered directly to Ishwor Gupta's Gmail.`;
-              feedbackBox.classList.remove('hidden');
+            if (response.ok && result.success) {
+              showStatusMessage(
+                'success',
+                `<div><i class="fa-solid fa-circle-check mr-1"></i>Status: Sent Successfully</div>` +
+                `<div class="font-normal">म्यासेज <strong>guptaishwor949@gmail.com</strong> मा पठाइएको छ — पठाउनेको नाम: <strong>${name}</strong>, जिमेल: <strong>${email}</strong>, विषय: <strong>${subject}</strong>।</div>` +
+                `<div class="font-normal">पठाउने व्यक्तिले आफ्नो जिमेल (<strong>${email}</strong>) मा पठाएको म्यासेजको विवरण चेक गर्न सक्नुहुन्छ।</div>`
+              );
               document.getElementById('senderMessage').value = '';
             } else {
-              throw new Error(result.message || 'Ajax submission returned non-success');
+              showStatusMessage(
+                'error',
+                `<div><i class="fa-solid fa-triangle-exclamation mr-1"></i>Status: Not Sent</div>` +
+                `<div class="font-normal">${result.message || 'म्यासेज पठाउन सकिएन। कृपया फेरि प्रयास गर्नुहोस् वा guptaishwor949@gmail.com मा सिधै इमेल गर्नुहोस्।'}</div>`
+              );
             }
           } catch (error) {
-            submitViaHiddenFormFallback(payload);
-            feedbackBox.className = 'rounded-2xl p-3.5 text-sm font-bold bg-forestLight text-forest border border-forest/30';
-            feedbackBox.textContent = `Submitted! Your message from ${email} has been sent to Ishwor Gupta's Gmail.`;
-            feedbackBox.classList.remove('hidden');
-            document.getElementById('senderMessage').value = '';
+            showStatusMessage(
+              'error',
+              `<div><i class="fa-solid fa-triangle-exclamation mr-1"></i>Status: Not Sent (Network Issue)</div>` +
+              `<div class="font-normal">इन्टरनेट जडान वा सर्भरमा समस्या आयो। कृपया फेरि प्रयास गर्नुहोस् वा <strong>guptaishwor949@gmail.com</strong> मा सिधै इमेल गर्नुहोस्।</div>`
+            );
           } finally {
             submitBtn.disabled = false;
             submitBtn.innerHTML = originalBtnHTML;
