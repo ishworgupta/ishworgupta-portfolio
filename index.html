@@ -765,13 +765,13 @@
       </div>
     </section>
 
-    <!-- ==================== 8. CONTACT & COLLABORATION (EMAIL-APP VERIFICATION) ==================== -->
+    <!-- ==================== 8. CONTACT & COLLABORATION (GMAIL + OUTLOOK VERIFIED EMAIL) ==================== -->
     <section id="contact" class="reveal-section scroll-mt-24 bg-sand border border-sandDark rounded-3xl p-6 sm:p-10 shadow-notebook">
       <div class="mb-8 border-b border-sandDark pb-4">
         <span class="text-xs uppercase tracking-widest text-terracotta font-bold">06 / Reach Out</span>
         <h2 class="text-2xl sm:text-3xl font-bold text-ink mt-1">Contact &amp; Collaboration</h2>
         <p class="text-base text-inkMuted mt-1">
-          Only verified, existing email addresses can send messages. Verify your inbox with a 6-digit code to unlock sending and receive a sent receipt in your own email.
+          Only verified, existing email addresses (Gmail, Outlook, Hotmail, or custom domains) can send messages. Verify your inbox with a 6-digit code to unlock sending and receive a sent receipt in your own email.
         </p>
       </div>
 
@@ -890,7 +890,7 @@
             <!-- Step 1: Real Existing Email Input + Live Red/Green Status + Verify Button -->
             <div>
               <label for="senderEmail" class="block text-sm font-bold text-ink mb-1">
-                From (Your Existing Email Address) *
+                From (Your Existing Gmail / Outlook / Email Address) *
               </label>
               <div class="flex flex-col sm:flex-row gap-2">
                 <input
@@ -899,7 +899,7 @@
                   name="email"
                   autocomplete="email"
                   required
-                  placeholder="e.g. yourname@gmail.com"
+                  placeholder="e.g. yourname@gmail.com or yourname@outlook.com"
                   class="flex-1 px-4 py-2.5 rounded-xl bg-sand/60 border border-sandDark text-base text-ink focus:outline-none transition-all"
                 />
                 <button
@@ -1216,23 +1216,40 @@
         });
       });
 
-      // ==================== 4. EMAIL-APP STYLE REAL INBOX VERIFICATION ====================
+      // ==================== 4. EMAIL-APP STYLE REAL INBOX VERIFICATION (GMAIL + OUTLOOK) ====================
       // Direct delivery to Ishwor Gupta's Gmail via Web3Forms:
       const WEB3FORMS_ACCESS_KEY = '5bf4de0f-7d93-45a8-99dc-24adf9adeee3';
 
-      // EmailJS credentials for sending 6-digit OTP & Sent Receipt to the sender's own Gmail:
+      // EmailJS credentials (Gmail + Outlook services) for sending 6-digit OTP & Sent Receipt:
       const EMAILJS_PUBLIC_KEY = 'Li_u3xWA5PQKBX1Dk';
-      const EMAILJS_SERVICE_ID = 'service_fca871l';
+      const EMAILJS_GMAIL_SERVICE_ID = 'service_fca871l';
+      const EMAILJS_OUTLOOK_SERVICE_ID = 'service_2m0m2rl';
       const EMAILJS_TEMPLATE_ID = 'template_on4exei';
 
       const emailJsConfigured =
         typeof emailjs !== 'undefined' &&
         Boolean(EMAILJS_PUBLIC_KEY) &&
-        Boolean(EMAILJS_SERVICE_ID) &&
+        Boolean(EMAILJS_GMAIL_SERVICE_ID) &&
+        Boolean(EMAILJS_OUTLOOK_SERVICE_ID) &&
         Boolean(EMAILJS_TEMPLATE_ID);
 
       if (emailJsConfigured) {
         emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+      }
+
+      // Routes Outlook/Hotmail/Live addresses through Outlook service (service_2m0m2rl)
+      // and Gmail/other addresses through Gmail service (service_fca871l), with automatic fallback.
+      async function sendViaEmailJsWithFailover(recipientEmail, templateParams) {
+        const domain = recipientEmail.split('@')[1] || '';
+        const isMicrosoftDomain = ['outlook.com', 'hotmail.com', 'live.com', 'msn.com'].includes(domain);
+        const primaryService = isMicrosoftDomain ? EMAILJS_OUTLOOK_SERVICE_ID : EMAILJS_GMAIL_SERVICE_ID;
+        const fallbackService = isMicrosoftDomain ? EMAILJS_GMAIL_SERVICE_ID : EMAILJS_OUTLOOK_SERVICE_ID;
+
+        try {
+          return await emailjs.send(primaryService, EMAILJS_TEMPLATE_ID, templateParams);
+        } catch (primaryErr) {
+          return await emailjs.send(fallbackService, EMAILJS_TEMPLATE_ID, templateParams);
+        }
       }
 
       const senderNameInput = document.getElementById('senderName');
@@ -1274,6 +1291,7 @@
         'hotmial.com': 'hotmail.com',
         'hotmail.con': 'hotmail.com',
         'outlok.com': 'outlook.com',
+        'outllok.com': 'outlook.com',
         'outlook.con': 'outlook.com'
       };
 
@@ -1461,7 +1479,7 @@
         '<i class="fa-solid fa-circle-exclamation mr-1"></i>Type your real existing email (red box &amp; underline stay until your inbox is verified).'
       );
 
-      // Send 6-Digit Verification Code to the Sender's Email via EmailJS
+      // Send 6-Digit Verification Code to the Sender's Email via EmailJS (Gmail + Outlook)
       async function sendVerificationCodeToInbox() {
         const basicCheck = checkBasicEmailRules(senderEmailInput.value);
         if (!basicCheck.valid) {
@@ -1483,7 +1501,7 @@
         sendOtpBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i>Sending Code...';
 
         try {
-          await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+          await sendViaEmailJsWithFailover(pendingOtpEmail, {
             to_email: pendingOtpEmail,
             to_name: visitorName,
             subject: 'Email Verification Code — Ishwor Gupta Portfolio',
@@ -1608,10 +1626,10 @@
             const result = await response.json();
 
             if (response.ok && result.success) {
-              // Also send a Sent Confirmation Receipt to the sender's own verified Gmail via EmailJS
+              // Also send a Sent Confirmation Receipt to the sender's own verified email via Gmail/Outlook EmailJS
               if (emailJsConfigured) {
                 try {
-                  await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+                  await sendViaEmailJsWithFailover(verifiedEmailAddress, {
                     to_email: verifiedEmailAddress,
                     to_name: name,
                     subject: `Sent Confirmation: Your Message to Ishwor Gupta (${subject})`,
@@ -1634,7 +1652,7 @@
                 'success',
                 `<div><i class="fa-solid fa-circle-check mr-1"></i>Status: Sent Successfully</div>` +
                 `<div class="font-normal">1. Delivered to <strong>guptaishwor949@gmail.com</strong> from your verified email <strong>${verifiedEmailAddress}</strong> (Subject: <strong>${subject}</strong>).</div>` +
-                `<div class="font-normal">2. A sent confirmation receipt has also been emailed to <strong>${verifiedEmailAddress}</strong> so you can check your sent record in your Gmail.</div>`
+                `<div class="font-normal">2. A sent confirmation receipt has also been emailed to <strong>${verifiedEmailAddress}</strong> so you can check your sent record in your inbox.</div>`
               );
               document.getElementById('senderMessage').value = '';
             } else {
