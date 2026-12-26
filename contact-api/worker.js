@@ -1,5 +1,44 @@
 const ALLOWED_ORIGINS = new Set(['https://ishworgupta.com.np', 'https://www.ishworgupta.com.np']);
 
+function jsonResponse(data, status, cors) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }
+  });
+}
+
+async function saveInquiryToSupabase(env, data) {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    return { configured: false, saved: false };
+  }
+
+  const baseUrl = env.SUPABASE_URL.replace(/\\/$/, '');
+  const response = await fetch(baseUrl + '/rest/v1/contact_inquiries', {
+    method: 'POST',
+    headers: {
+      'apikey': env.SUPABASE_SERVICE_ROLE_KEY,
+      'Authorization': 'Bearer ' + env.SUPABASE_SERVICE_ROLE_KEY,
+      'Content-Type': 'application/json',
+      'Prefer': 'return=minimal'
+    },
+    body: JSON.stringify({
+      sender_name: String(data.name || '').trim().slice(0, 100),
+      sender_email: String(data.email || '').trim().toLowerCase().slice(0, 254),
+      subject: String(data.subject || 'Portfolio contact').trim().slice(0, 120),
+      message: String(data.message || '').trim().slice(0, 5000),
+      status: 'new',
+      source: 'portfolio',
+      email_verified_at: new Date().toISOString()
+    })
+  });
+
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error('Supabase insert failed (' + response.status + '): ' + detail.slice(0, 500));
+  }
+  return { configured: true, saved: true };
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get('Origin') || '';
@@ -18,43 +57,58 @@ export default {
     }
 
     if (origin && !ALLOWED_ORIGINS.has(origin)) {
-      return new Response(JSON.stringify({ success: false, message: 'Origin not allowed.' }), {
-        status: 403,
-        headers: { ...cors, 'Content-Type': 'application/json' }
-      });
+      return jsonResponse({ success: false, message: 'Origin not allowed.' }, 403, cors);
     }
 
     if (request.method !== 'POST') {
-      return new Response(JSON.stringify({ success: true, service: 'Portfolio Contact API' }), {
-        headers: { ...cors, 'Content-Type': 'application/json' }
-      });
+      return jsonResponse({ success: true, service: 'Portfolio Contact API' }, 200, cors);
     }
 
     if (!env.GAS_WEB_APP_URL) {
-      return new Response(JSON.stringify({ success: false, message: 'Contact service is not configured.' }), {
-        status: 503,
-        headers: { ...cors, 'Content-Type': 'application/json' }
-      });
+      return jsonResponse({ success: false, message: 'Contact service is not configured.' }, 503, cors);
     }
 
     try {
       const body = await request.text();
+      let payload;
+      try {
+        payload = JSON.parse(body);
+      } catch {
+        return jsonResponse({ success: false, message: 'Invalid request body.' }, 400, cors);
+      }
+
       const upstream = await fetch(env.GAS_WEB_APP_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body,
         redirect: 'follow'
       });
-      const result = await upstream.text();
-      return new Response(result, {
-        status: upstream.ok ? 200 : 502,
-        headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }
-      });
+      const upstreamText = await upstream.text();
+      let result;
+      try {
+        result = JSON.parse(upstreamText);
+      } catch {
+        return jsonResponse({ success: false, message: 'The email service returned an invalid response.' }, 502, cors);
+      }
+
+      if (!upstream.ok) {
+        return jsonResponse({ success: false, message: result.message || 'The email service could not complete the request.' }, 502, cors);
+      }
+
+      if (payload.action === 'sendMessage' && result.success) {
+        try {
+          const archive = await saveInquiryToSupabase(env, payload);
+          if (archive.configured) result.archiveSaved = archive.saved;
+        } catch (archiveError) {
+          // Email delivery has already succeeded. Keep that success and report the archive issue separately.
+          result.archiveSaved = false;
+          result.archiveWarning = 'Message delivered, but the inquiry could not be saved to the dashboard.';
+        }
+      }
+
+      return jsonResponse(result, 200, cors);
     } catch (error) {
-      return new Response(JSON.stringify({ success: false, message: 'Could not reach the email service.' }), {
-        status: 502,
-        headers: { ...cors, 'Content-Type': 'application/json' }
-      });
+      return jsonResponse({ success: false, message: 'Could not reach the contact service.' }, 502, cors);
     }
   }
 };
