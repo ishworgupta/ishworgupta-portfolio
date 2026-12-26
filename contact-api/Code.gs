@@ -50,28 +50,35 @@ function sendOtp_(data) {
   }
 
   const cache = CacheService.getScriptCache();
-  const cooldownKey = 'cooldown:' + digest_(email);
+  const emailKey = digest_(email);
+  const cooldownKey = 'cooldown:' + emailKey;
   if (cache.get(cooldownKey)) {
     return { success: false, message: 'Please wait one minute before requesting another code.' };
   }
-
   if (MailApp.getRemainingDailyQuota() < 1) {
     return { success: false, message: 'The email sending limit has been reached for today. Please try again tomorrow.' };
   }
 
   const otp = String(Math.floor(100000 + Math.random() * 900000));
-  const emailKey = digest_(email);
   cache.put('otp:' + emailKey, digest_(otp), OTP_TTL_SECONDS);
   cache.put('attempts:' + emailKey, '0', OTP_TTL_SECONDS);
   cache.put(cooldownKey, '1', SEND_COOLDOWN_SECONDS);
   cache.remove('verified:' + emailKey);
 
-  MailApp.sendEmail(
-    email,
-    'Your email verification code | Ishwor Gupta Portfolio',
-    'Hello ' + name + ',\n\nYour 6-digit verification code is: ' + otp +
-      '\n\nThis code expires in 10 minutes. Do not share it with anyone.\n\nIshwor Gupta'
-  );
+  try {
+    MailApp.sendEmail(
+      email,
+      'Your email verification code | Ishwor Gupta Portfolio',
+      'Hello ' + name + ',\\n\\nYour 6-digit verification code is: ' + otp +
+        '\\n\\nThis code expires in 10 minutes. Do not share it with anyone.\\n\\nIshwor Gupta'
+    );
+  } catch (error) {
+    cache.remove('otp:' + emailKey);
+    cache.remove('attempts:' + emailKey);
+    cache.remove(cooldownKey);
+    Logger.log('OTP email error: ' + error);
+    return { success: false, message: 'Google could not send the verification email. Check MailApp authorization and your Gmail sending limit.' };
+  }
 
   return { success: true, message: 'Verification code sent. Check your inbox and spam folder.' };
 }
@@ -119,7 +126,6 @@ function sendMessage_(data) {
   if (!isValidEmail_(email) || !name || !message || !token) {
     return { success: false, message: 'Complete all fields and verify your email first.' };
   }
-
   if (MailApp.getRemainingDailyQuota() < 2) {
     return { success: false, message: 'There is not enough email quota to deliver the message and its confirmation today.' };
   }
@@ -135,21 +141,25 @@ function sendMessage_(data) {
   cache.remove(key);
 
   const safeSubject = '[Portfolio] ' + subject + ' | ' + name;
-  const body = 'New verified contact form message\n\n' +
-    'Name: ' + name + '\n' +
-    'Verified email: ' + email + '\n' +
-    'Subject: ' + subject + '\n\n' +
-    'Message:\n' + message;
+  const body = 'New verified contact form message\\n\\n' +
+    'Name: ' + name + '\\n' +
+    'Verified email: ' + email + '\\n' +
+    'Subject: ' + subject + '\\n\\n' +
+    'Message:\\n' + message;
 
   MailApp.sendEmail(OWNER_EMAIL, safeSubject, body, { replyTo: email, name: 'Ishwor Gupta Portfolio' });
-  MailApp.sendEmail(
-    email,
-    'Your message was sent | Ishwor Gupta',
-    'Hello ' + name + ',\n\nYour verified message has been delivered to Ishwor Gupta. A copy is included below.\n\n' +
-      'Subject: ' + subject + '\n\n' + message + '\n\nThank you.'
-  );
-
-  return { success: true, message: 'Your message has been sent successfully.' };
+  try {
+    MailApp.sendEmail(
+      email,
+      'Your message was sent | Ishwor Gupta',
+      'Hello ' + name + ',\\n\\nYour verified message has been delivered to Ishwor Gupta. A copy is included below.\\n\\n' +
+        'Subject: ' + subject + '\\n\\n' + message + '\\n\\nThank you.'
+    );
+    return { success: true, message: 'Your message has been sent successfully. A confirmation email was also sent.' };
+  } catch (error) {
+    Logger.log('Visitor confirmation email error: ' + error);
+    return { success: true, message: 'Your message was delivered, but the confirmation email could not be sent.' };
+  }
 }
 
 function normalizeEmail_(value) {
