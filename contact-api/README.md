@@ -41,9 +41,17 @@ If **Anyone** is unavailable or Google blocks deployment, do not try to bypass a
 
 ## Step C: Connect the website
 
-The public website has not yet been switched to this backend. Its current contact-form JavaScript still uses the old EmailJS/Web3Forms flow. The frontend must be updated with the Worker URL before the new OTP system can work.
+The portfolio frontend has now been updated to remove EmailJS and Web3Forms. It uses the server-side OTP API. The only remaining frontend setting is the Worker URL.
 
-After Steps A and B, provide the Apps Script `/exec` URL and Worker URL. Do not send passwords, Google verification codes, or private account tokens.
+After deploying the Worker:
+
+1. Open the repository file `index.html`.
+2. Find `const CONTACT_API_URL = 'PASTE_CLOUDFLARE_WORKER_URL_HERE';`.
+3. Replace the placeholder with your deployed Worker URL, including `https://` (for example, your actual `workers.dev` URL).
+4. Commit the change. GitHub Pages will publish the updated site.
+5. Test by requesting an OTP, entering the received code, and sending a test message.
+
+Do not send passwords, Google verification codes, or private account tokens.
 
 ## Notes
 
