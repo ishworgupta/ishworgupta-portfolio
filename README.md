@@ -19,6 +19,7 @@ The Blogspot address is the direct Blogger publishing address. A custom Notes do
 - Social and project links
 - Contact form with email verification (OTP) before message submission
 - Contact backend using a Cloudflare Worker and Google Apps Script
+- Optional Supabase inquiry archive and authenticated admin dashboard at `/admin/` (requires project configuration)
 - GitHub Actions deployment to GitHub Pages
 
 ## Contact form architecture
@@ -31,6 +32,8 @@ The contact flow supports:
 - Sending the verified inquiry to the site owner's inbox
 - Sending a visitor confirmation email when the mail service accepts it
 
+The Supabase schema and setup instructions are in `contact-api/supabase/`. The dashboard is not ready for administrator sign-in until its public project settings, Auth user, admin allowlist entry, and Worker service-role secret have been configured.
+
 Do not place deployment secrets, Apps Script URLs, API tokens, or credentials in this repository.
 
 ## Technology
@@ -41,6 +44,7 @@ Do not place deployment secrets, Apps Script URLs, API tokens, or credentials in
 - Font Awesome
 - Cloudflare Workers
 - Google Apps Script MailApp
+- Supabase PostgreSQL (optional inquiry archive)
 - GitHub Pages / GitHub Actions
 
 ## Deployment
