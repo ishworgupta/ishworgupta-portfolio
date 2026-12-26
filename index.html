@@ -16,12 +16,7 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
   <!-- Font Awesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-
-  <!-- EmailJS SDK for Sending 6-Digit Inbox Verification Code & Sender Sent-Receipt -->
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-
-  <!-- Tailwind CSS -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" /><!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
   <!-- Warm Notebook Paper Palette & Times New Roman Typography -->
@@ -1225,41 +1220,9 @@
         });
       });
 
-      // ==================== 4. EMAIL-APP STYLE REAL INBOX VERIFICATION (GMAIL + OUTLOOK) ====================
-      // Direct delivery to Ishwor Gupta's Gmail via Web3Forms:
-      const WEB3FORMS_ACCESS_KEY = '5bf4de0f-7d93-45a8-99dc-24adf9adeee3';
-
-      // EmailJS credentials (Gmail + Outlook services) for sending 6-digit OTP & Sent Receipt:
-      const EMAILJS_PUBLIC_KEY = 'Li_u3xWA5PQKBX1Dk';
-      const EMAILJS_GMAIL_SERVICE_ID = 'service_fca871l';
-      const EMAILJS_OUTLOOK_SERVICE_ID = 'service_2m0m2rl';
-      const EMAILJS_TEMPLATE_ID = 'template_on4exei';
-
-      const emailJsConfigured =
-        typeof emailjs !== 'undefined' &&
-        Boolean(EMAILJS_PUBLIC_KEY) &&
-        Boolean(EMAILJS_GMAIL_SERVICE_ID) &&
-        Boolean(EMAILJS_OUTLOOK_SERVICE_ID) &&
-        Boolean(EMAILJS_TEMPLATE_ID);
-
-      if (emailJsConfigured) {
-        emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
-      }
-
-      // Routes Outlook/Hotmail/Live addresses through Outlook service (service_2m0m2rl)
-      // and Gmail/other addresses through Gmail service (service_fca871l), with automatic fallback.
-      async function sendViaEmailJsWithFailover(recipientEmail, templateParams) {
-        const domain = recipientEmail.split('@')[1] || '';
-        const isMicrosoftDomain = ['outlook.com', 'hotmail.com', 'live.com', 'msn.com'].includes(domain);
-        const primaryService = isMicrosoftDomain ? EMAILJS_OUTLOOK_SERVICE_ID : EMAILJS_GMAIL_SERVICE_ID;
-        const fallbackService = isMicrosoftDomain ? EMAILJS_GMAIL_SERVICE_ID : EMAILJS_OUTLOOK_SERVICE_ID;
-
-        try {
-          return await emailjs.send(primaryService, EMAILJS_TEMPLATE_ID, templateParams);
-        } catch (primaryErr) {
-          return await emailjs.send(fallbackService, EMAILJS_TEMPLATE_ID, templateParams);
-        }
-      }
+      // ==================== 4. SERVER-SIDE EMAIL OTP + CONTACT DELIVERY ====================
+      // Replace this value after deploying the Cloudflare Worker.
+      const CONTACT_API_URL = 'PASTE_CLOUDFLARE_WORKER_URL_HERE';
 
       const senderNameInput = document.getElementById('senderName');
       const senderEmailInput = document.getElementById('senderEmail');
@@ -1277,413 +1240,180 @@
       const submitBtn = document.getElementById('submitMessageBtn');
 
       let verifiedEmailAddress = '';
-      let generatedOtpCode = '';
+      let verificationToken = '';
       let pendingOtpEmail = '';
-      let liveCheckTimer = null;
 
-      // Common typos & fake placeholder emails (such as name@gmail.com, school.gmail.com, test@gmail.com)
-      const DOMAIN_TYPOS = {
-        'gmial.com': 'gmail.com',
-        'gmal.com': 'gmail.com',
-        'gmaill.com': 'gmail.com',
-        'gamil.com': 'gmail.com',
-        'gnail.com': 'gmail.com',
-        'gmail.co': 'gmail.com',
-        'gmail.con': 'gmail.com',
-        'gmail.cm': 'gmail.com',
-        'school.gmail.com': 'gmail.com',
-        'mail.gmail.com': 'gmail.com',
-        'yaho.com': 'yahoo.com',
-        'yahooo.com': 'yahoo.com',
-        'yahoo.con': 'yahoo.com',
-        'hotmal.com': 'hotmail.com',
-        'hotmial.com': 'hotmail.com',
-        'hotmail.con': 'hotmail.com',
-        'outlok.com': 'outlook.com',
-        'outllok.com': 'outlook.com',
-        'outlook.con': 'outlook.com'
-      };
-
-      const BLOCKED_FAKE_DOMAINS = new Set([
-        'example.com', 'example.org', 'example.net', 'test.com', 'fake.com',
-        'invalid.com', 'localhost', 'mailinator.com', 'tempmail.com',
-        '10minutemail.com', 'guerrillamail.com', 'yopmail.com',
-        'throwawaymail.com', 'trashmail.com', 'asdf.com', 'abc.com', 'xyz.com',
-        'noemail.com', 'none.com', 'school.gmail.com'
-      ]);
-
-      const FAKE_PLACEHOLDER_USERNAMES = new Set([
-        'name', 'yourname', 'email', 'youremail', 'test', 'testing', 'fake',
-        'user', 'username', 'admin', 'sample', 'demo', 'example', 'abc',
-        'abcd', 'xyz', '123', '1234', '12345', 'none', 'null', 'nobody', 'anonymous'
-      ]);
-
-      function applyEmailVisualState(state, messageHtml) {
-        senderEmailInput.classList.remove(
-          'email-state-invalid',
-          'email-state-pending',
-          'email-state-verified'
-        );
-
-        if (state === 'invalid') {
-          senderEmailInput.classList.add('email-state-invalid');
-          liveEmailHint.className = 'text-xs mt-1.5 font-bold text-red-600';
-          emailStatusBadge.className = 'text-xs font-bold px-3 py-1 rounded-lg bg-red-100 text-red-700 border border-red-300';
-          emailStatusBadge.innerHTML = '<i class="fa-solid fa-circle-xmark mr-1"></i>Invalid / Not Exist';
-          sendOtpBtn.disabled = true;
-          submitBtn.disabled = true;
+      function setEmailState(state, message) {
+        senderEmailInput.classList.remove('email-state-invalid', 'email-state-pending', 'email-state-verified');
+        if (state === 'verified') {
+          senderEmailInput.classList.add('email-state-verified');
+          liveEmailHint.className = 'text-xs mt-1.5 font-bold text-green-700';
+          emailStatusBadge.className = 'text-xs font-bold px-3 py-1 rounded-lg bg-green-100 text-green-800 border border-green-300';
+          emailStatusBadge.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i>Email Verified';
         } else if (state === 'pending') {
           senderEmailInput.classList.add('email-state-pending');
           liveEmailHint.className = 'text-xs mt-1.5 font-bold text-amber-800';
           emailStatusBadge.className = 'text-xs font-bold px-3 py-1 rounded-lg bg-amber-100 text-amber-800 border border-amber-300';
           emailStatusBadge.innerHTML = '<i class="fa-solid fa-clock mr-1"></i>Verification Pending';
-          sendOtpBtn.disabled = false;
-          submitBtn.disabled = true;
-        } else if (state === 'verified') {
-          senderEmailInput.classList.add('email-state-verified');
-          liveEmailHint.className = 'text-xs mt-1.5 font-bold text-green-700';
-          emailStatusBadge.className = 'text-xs font-bold px-3 py-1 rounded-lg bg-green-100 text-green-800 border border-green-300';
-          emailStatusBadge.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i>Verified Real Email';
-          sendOtpBtn.disabled = true;
-          submitBtn.disabled = false;
-        }
-
-        liveEmailHint.innerHTML = messageHtml;
-      }
-
-      function checkBasicEmailRules(rawValue) {
-        const email = rawValue.trim().toLowerCase();
-        if (!email) {
-          return {
-            valid: false,
-            reason: '<i class="fa-solid fa-circle-exclamation mr-1"></i>Email Not Exist / Empty — Type your real existing email (red box &amp; underline stay until verified).'
-          };
-        }
-
-        const strictRegex = /^[a-zA-Z0-9](?:[a-zA-Z0-9._+-]{0,62}[a-zA-Z0-9])?@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*\.[a-zA-Z]{2,}$/;
-        if (!strictRegex.test(email) || email.includes('..')) {
-          return {
-            valid: false,
-            reason: '<i class="fa-solid fa-circle-xmark mr-1"></i>Not Exist / Wrong Format — Please enter a valid email address (e.g. yourname@gmail.com).'
-          };
-        }
-
-        const [localPart, domain] = email.split('@');
-
-        if (DOMAIN_TYPOS[domain]) {
-          return {
-            valid: false,
-            reason: `<i class="fa-solid fa-circle-xmark mr-1"></i>Not Exist Domain "@${domain}" — Did you mean <strong>${localPart}@${DOMAIN_TYPOS[domain]}</strong>?`
-          };
-        }
-
-        if (BLOCKED_FAKE_DOMAINS.has(domain)) {
-          return {
-            valid: false,
-            reason: `<i class="fa-solid fa-circle-xmark mr-1"></i>Not Exist / Fake Domain "@${domain}" — Enter a real active email.`
-          };
-        }
-
-        if (FAKE_PLACEHOLDER_USERNAMES.has(localPart)) {
-          return {
-            valid: false,
-            reason: `<i class="fa-solid fa-circle-xmark mr-1"></i>"${email}" is a placeholder/non-existent email. Enter your own real email address.`
-          };
-        }
-
-        return { valid: true, email, localPart, domain };
-      }
-
-      async function verifyDomainMxServer(domain) {
-        try {
-          const res = await fetch(`https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=MX`, {
-            headers: { Accept: 'application/json' }
-          });
-          if (!res.ok) return { exists: true };
-          const data = await res.json();
-
-          if (data.Status === 3) {
-            return {
-              exists: false,
-              reason: `<i class="fa-solid fa-circle-xmark mr-1"></i>Email domain "@${domain}" does NOT exist. Please check your spelling.`
-            };
-          }
-
-          const hasMx =
-            Array.isArray(data.Answer) &&
-            data.Answer.some((r) => r.type === 15 && r.data && r.data.trim() !== '0 .');
-
-          if (!hasMx) {
-            return {
-              exists: false,
-              reason: `<i class="fa-solid fa-circle-xmark mr-1"></i>Email domain "@${domain}" has no mail server and cannot receive emails.`
-            };
-          }
-          return { exists: true };
-        } catch (err) {
-          return { exists: true };
-        }
-      }
-
-      // Live typing handler: Red Box + Red Underline while wrong/unverified; Green Box only when verified
-      async function handleLiveEmailTyping() {
-        const currentVal = senderEmailInput.value.trim().toLowerCase();
-
-        // If already verified for this exact email, keep Green Box
-        if (verifiedEmailAddress && currentVal === verifiedEmailAddress) {
-          applyEmailVisualState(
-            'verified',
-            `<i class="fa-solid fa-circle-check mr-1"></i>Verified existing email <strong>${verifiedEmailAddress}</strong>. You can now send your message.`
-          );
-          return;
-        }
-
-        // User modified email -> reset verification back to Red Box
-        verifiedEmailAddress = '';
-        otpVerificationBox.classList.add('hidden');
-
-        const basicCheck = checkBasicEmailRules(currentVal);
-        if (!basicCheck.valid) {
-          applyEmailVisualState('invalid', basicCheck.reason);
-          return;
-        }
-
-        // Valid format so far — check real domain mail server
-        applyEmailVisualState(
-          'invalid',
-          `<i class="fa-solid fa-spinner fa-spin mr-1"></i>Checking if <strong>@${basicCheck.domain}</strong> exists...`
-        );
-
-        const domainCheck = await verifyDomainMxServer(basicCheck.domain);
-        if (senderEmailInput.value.trim().toLowerCase() !== currentVal) return;
-
-        if (!domainCheck.exists) {
-          applyEmailVisualState('invalid', domainCheck.reason);
-          return;
-        }
-
-        // Domain exists, now require 6-digit inbox code verification so non-existent addresses cannot send
-        applyEmailVisualState(
-          'invalid',
-          `<i class="fa-solid fa-shield-halved mr-1"></i>Domain <strong>@${basicCheck.domain}</strong> exists. Click <strong>Verify Email</strong> to confirm your real inbox (red box &amp; underline remove after confirmation).`
-        );
-        sendOtpBtn.disabled = false;
-      }
-
-      senderEmailInput.addEventListener('input', () => {
-        clearTimeout(liveCheckTimer);
-        const basicCheck = checkBasicEmailRules(senderEmailInput.value);
-        if (!basicCheck.valid) {
-          verifiedEmailAddress = '';
-          otpVerificationBox.classList.add('hidden');
-          applyEmailVisualState('invalid', basicCheck.reason);
-          return;
-        }
-        liveCheckTimer = setTimeout(handleLiveEmailTyping, 300);
-      });
-
-      // Start with Red Box & Red Underline by default
-      applyEmailVisualState(
-        'invalid',
-        '<i class="fa-solid fa-circle-exclamation mr-1"></i>Type your real existing email (red box &amp; underline stay until your inbox is verified).'
-      );
-
-      // Send 6-Digit Verification Code to the Sender's Email via EmailJS (Gmail + Outlook)
-      async function sendVerificationCodeToInbox() {
-        const basicCheck = checkBasicEmailRules(senderEmailInput.value);
-        if (!basicCheck.valid) {
-          applyEmailVisualState('invalid', basicCheck.reason);
-          return;
-        }
-
-        const domainCheck = await verifyDomainMxServer(basicCheck.domain);
-        if (!domainCheck.exists) {
-          applyEmailVisualState('invalid', domainCheck.reason);
-          return;
-        }
-
-        const visitorName = senderNameInput.value.trim() || 'Visitor';
-        generatedOtpCode = String(Math.floor(100000 + Math.random() * 900000));
-        pendingOtpEmail = basicCheck.email;
-
-        sendOtpBtn.disabled = true;
-        sendOtpBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i>Sending Code...';
-
-        try {
-          await sendViaEmailJsWithFailover(pendingOtpEmail, {
-            to_email: pendingOtpEmail,
-            to_name: visitorName,
-            subject: 'Email Verification Code — Ishwor Gupta Portfolio',
-            message:
-              `Hello ${visitorName},\n\n` +
-              `Your 6-digit email verification code is: ${generatedOtpCode}\n\n` +
-              `Enter this code on Ishwor Gupta's portfolio contact form to verify that ${pendingOtpEmail} exists and send your message.`
-          });
-
-          otpTargetEmail.textContent = pendingOtpEmail;
-          otpCodeInput.value = '';
-          otpVerificationBox.classList.remove('hidden');
-          otpFeedbackText.className = 'text-xs font-bold text-amber-900';
-          otpFeedbackText.textContent = `Verification code sent to ${pendingOtpEmail}. Check your Inbox/Spam. If this email does not exist, no code will arrive.`;
-          applyEmailVisualState(
-            'pending',
-            `<i class="fa-solid fa-envelope mr-1"></i>6-digit code sent to <strong>${pendingOtpEmail}</strong>. Enter the code above to turn the box green.`
-          );
-          otpCodeInput.focus();
-        } catch (err) {
-          applyEmailVisualState(
-            'invalid',
-            `<i class="fa-solid fa-circle-xmark mr-1"></i>Could not send verification code to <strong>${pendingOtpEmail}</strong>. Make sure the email exists and try again.`
-          );
-        } finally {
-          sendOtpBtn.disabled = false;
-          sendOtpBtn.innerHTML = '<i class="fa-solid fa-shield-halved mr-1"></i>Verify Email';
-        }
-      }
-
-      sendOtpBtn.addEventListener('click', sendVerificationCodeToInbox);
-      resendOtpBtn.addEventListener('click', sendVerificationCodeToInbox);
-
-      // Confirm 6-Digit Code -> Removes Red Box & Underline, Turns Input Green
-      confirmOtpBtn.addEventListener('click', () => {
-        const enteredCode = otpCodeInput.value.trim();
-        const currentEmail = senderEmailInput.value.trim().toLowerCase();
-
-        if (enteredCode === generatedOtpCode && currentEmail === pendingOtpEmail) {
-          verifiedEmailAddress = currentEmail;
-          otpVerificationBox.classList.add('hidden');
-          applyEmailVisualState(
-            'verified',
-            `<i class="fa-solid fa-circle-check mr-1"></i>Verified existing email <strong>${verifiedEmailAddress}</strong>! Red box &amp; underline removed — you can now send your message.`
-          );
-          showToast('Email verified! You can now send your message.');
         } else {
-          otpFeedbackText.className = 'text-xs font-bold text-red-700';
-          otpFeedbackText.textContent = 'Wrong verification code. Please check your real email inbox and enter the exact 6-digit code.';
+          senderEmailInput.classList.add('email-state-invalid');
+          liveEmailHint.className = 'text-xs mt-1.5 font-bold text-red-600';
+          emailStatusBadge.className = 'text-xs font-bold px-3 py-1 rounded-lg bg-red-100 text-red-700 border border-red-300';
+          emailStatusBadge.innerHTML = '<i class="fa-solid fa-circle-exclamation mr-1"></i>Email Not Verified';
         }
-      });
+        liveEmailHint.textContent = message;
+        submitBtn.disabled = state !== 'verified';
+        sendOtpBtn.disabled = state === 'verified';
+      }
 
-      // 5. Submit Message (Only Allowed When Email Is Verified Green)
-      function showStatusMessage(type, htmlContent) {
-        feedbackBox.className =
-          type === 'success'
-            ? 'rounded-2xl p-4 text-sm font-bold bg-green-50 text-green-900 border-2 border-green-500 space-y-1'
-            : 'rounded-2xl p-4 text-sm font-bold bg-red-50 text-red-800 border-2 border-red-400 space-y-1';
-        feedbackBox.innerHTML = htmlContent;
+      function showStatusMessage(type, message) {
+        feedbackBox.className = type === 'success'
+          ? 'rounded-2xl p-4 text-sm font-bold bg-green-50 text-green-900 border-2 border-green-500 space-y-1'
+          : 'rounded-2xl p-4 text-sm font-bold bg-red-50 text-red-800 border-2 border-red-400 space-y-1';
+        feedbackBox.textContent = message;
         feedbackBox.classList.remove('hidden');
       }
 
-      if (contactForm && feedbackBox) {
-        contactForm.addEventListener('submit', async (e) => {
-          e.preventDefault();
-          const name = senderNameInput.value.trim();
-          const currentEmail = senderEmailInput.value.trim().toLowerCase();
-          const subject = document.getElementById('messageSubject').value;
-          const message = document.getElementById('senderMessage').value.trim();
-
-          if (!name || !currentEmail || !message) {
-            showStatusMessage(
-              'error',
-              '<div><i class="fa-solid fa-triangle-exclamation mr-1"></i>Status: Not Sent</div>' +
-              '<div class="font-normal">Please fill in your name, your verified email address, and your message.</div>'
-            );
-            return;
-          }
-
-          // Block sending if email is wrong, unverified, or modified after verification
-          if (!verifiedEmailAddress || currentEmail !== verifiedEmailAddress) {
-            applyEmailVisualState(
-              'invalid',
-              '<i class="fa-solid fa-circle-xmark mr-1"></i>Not Verified — Click <strong>Verify Email</strong> and enter the 6-digit code from your real inbox before sending.'
-            );
-            showStatusMessage(
-              'error',
-              '<div><i class="fa-solid fa-circle-xmark mr-1"></i>Status: Not Sent — Email Not Verified</div>' +
-              '<div class="font-normal">Only verified existing email addresses can send messages. Please verify your email inbox first.</div>'
-            );
-            senderEmailInput.focus();
-            return;
-          }
-
-          const originalBtnHTML = submitBtn.innerHTML;
-          submitBtn.disabled = true;
-          submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Sending Message...</span>';
-          feedbackBox.classList.add('hidden');
-
-          const payload = {
-            access_key: WEB3FORMS_ACCESS_KEY,
-            subject: `Portfolio Message (${subject}) from ${name} <${verifiedEmailAddress}>`,
-            from_name: name,
-            email: verifiedEmailAddress,
-            replyto: verifiedEmailAddress,
-            Sender_Name: name,
-            Sender_Verified_Email: verifiedEmailAddress,
-            Reason_For_Message: subject,
-            message: message
-          };
-
-          try {
-            const response = await fetch('https://api.web3forms.com/submit', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json'
-              },
-              body: JSON.stringify(payload)
-            });
-
-            const result = await response.json();
-
-            if (response.ok && result.success) {
-              // Also send a Sent Confirmation Receipt to the sender's own verified email via Gmail/Outlook EmailJS
-              if (emailJsConfigured) {
-                try {
-                  await sendViaEmailJsWithFailover(verifiedEmailAddress, {
-                    to_email: verifiedEmailAddress,
-                    to_name: name,
-                    subject: `Sent Confirmation: Your Message to Ishwor Gupta (${subject})`,
-                    message:
-                      `Hello ${name},\n\n` +
-                      `This confirms that your message was successfully sent from ${verifiedEmailAddress} to Ishwor Gupta (guptaishwor949@gmail.com).\n\n` +
-                      `--- Sent Message Details ---\n` +
-                      `From: ${verifiedEmailAddress}\n` +
-                      `To: guptaishwor949@gmail.com\n` +
-                      `Subject: ${subject}\n` +
-                      `Message:\n${message}\n\n` +
-                      `Thank you for contacting Ishwor Gupta.`
-                  });
-                } catch (receiptErr) {
-                  // Primary delivery already succeeded
-                }
-              }
-
-              showStatusMessage(
-                'success',
-                `<div><i class="fa-solid fa-circle-check mr-1"></i>Status: Sent Successfully</div>` +
-                `<div class="font-normal">1. Delivered to <strong>guptaishwor949@gmail.com</strong> from your verified email <strong>${verifiedEmailAddress}</strong> (Subject: <strong>${subject}</strong>).</div>` +
-                `<div class="font-normal">2. A sent confirmation receipt has also been emailed to <strong>${verifiedEmailAddress}</strong> so you can check your sent record in your inbox.</div>`
-              );
-              document.getElementById('senderMessage').value = '';
-            } else {
-              showStatusMessage(
-                'error',
-                `<div><i class="fa-solid fa-triangle-exclamation mr-1"></i>Status: Not Sent</div>` +
-                `<div class="font-normal">${result.message || 'Unable to send message. Please try again.'}</div>`
-              );
-            }
-          } catch (error) {
-            showStatusMessage(
-              'error',
-              `<div><i class="fa-solid fa-triangle-exclamation mr-1"></i>Status: Not Sent (Network Issue)</div>` +
-              `<div class="font-normal">Could not connect to the mail server. Please check your internet connection and try again.</div>`
-            );
-          } finally {
-            submitBtn.disabled = false;
-            submitBtn.innerHTML = originalBtnHTML;
-          }
-        });
+      function validateEmail(value) {
+        const email = value.trim().toLowerCase();
+        return /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email) ? email : '';
       }
 
+      async function callContactApi(payload) {
+        if (!CONTACT_API_URL || CONTACT_API_URL.includes('PASTE_CLOUDFLARE')) {
+          throw new Error('The contact service has not been connected yet. Please try again later.');
+        }
+        const response = await fetch(CONTACT_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || 'The request could not be completed.');
+        }
+        return result;
+      }
+
+      async function sendVerificationCode() {
+        const name = senderNameInput.value.trim();
+        const email = validateEmail(senderEmailInput.value);
+        if (!name || !email) {
+          setEmailState('invalid', 'Enter your name and a valid email address.');
+          return;
+        }
+
+        pendingOtpEmail = email;
+        verifiedEmailAddress = '';
+        verificationToken = '';
+        otpVerificationBox.classList.add('hidden');
+        sendOtpBtn.disabled = true;
+        sendOtpBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i>Sending...';
+        try {
+          await callContactApi({ action: 'sendOtp', name, email });
+          otpTargetEmail.textContent = email;
+          otpCodeInput.value = '';
+          otpVerificationBox.classList.remove('hidden');
+          otpFeedbackText.textContent = 'A 6-digit code was sent. It expires in 10 minutes. Check your inbox and spam folder.';
+          setEmailState('pending', 'Enter the 6-digit code sent to your email address.');
+          otpCodeInput.focus();
+          showToast('Verification code sent.');
+        } catch (error) {
+          setEmailState('invalid', error.message);
+        } finally {
+          sendOtpBtn.innerHTML = '<i class="fa-solid fa-shield-halved mr-1"></i>Verify Email';
+          sendOtpBtn.disabled = false;
+        }
+      }
+
+      sendOtpBtn.addEventListener('click', sendVerificationCode);
+      resendOtpBtn.addEventListener('click', sendVerificationCode);
+
+      senderEmailInput.addEventListener('input', () => {
+        const email = validateEmail(senderEmailInput.value);
+        if (email !== verifiedEmailAddress) {
+          verifiedEmailAddress = '';
+          verificationToken = '';
+          pendingOtpEmail = '';
+          otpVerificationBox.classList.add('hidden');
+          setEmailState('invalid', email ? 'Click Verify Email and enter the code sent to your inbox.' : 'Enter a valid email address, then verify it.');
+        }
+      });
+
+      confirmOtpBtn.addEventListener('click', async () => {
+        const email = validateEmail(senderEmailInput.value);
+        const otp = otpCodeInput.value.trim();
+        if (!email || email !== pendingOtpEmail || !/^\\d{6}$/.test(otp)) {
+          otpFeedbackText.className = 'text-xs font-bold text-red-700';
+          otpFeedbackText.textContent = 'Enter the 6-digit code sent to the same email address.';
+          return;
+        }
+
+        confirmOtpBtn.disabled = true;
+        confirmOtpBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i>Checking...';
+        try {
+          const result = await callContactApi({ action: 'verifyOtp', email, otp });
+          verificationToken = result.verificationToken;
+          verifiedEmailAddress = email;
+          otpVerificationBox.classList.add('hidden');
+          setEmailState('verified', 'Your email address has been verified. You can now send your message.');
+          showToast('Email verified successfully.');
+        } catch (error) {
+          otpFeedbackText.className = 'text-xs font-bold text-red-700';
+          otpFeedbackText.textContent = error.message;
+        } finally {
+          confirmOtpBtn.disabled = false;
+          confirmOtpBtn.innerHTML = '<i class="fa-solid fa-check mr-1"></i>Confirm Email';
+        }
+      });
+
+      contactForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const name = senderNameInput.value.trim();
+        const email = validateEmail(senderEmailInput.value);
+        const subject = document.getElementById('messageSubject').value;
+        const message = document.getElementById('senderMessage').value.trim();
+
+        if (!name || !email || !subject || !message) {
+          showStatusMessage('error', 'Please complete all fields before sending your message.');
+          return;
+        }
+        if (!verificationToken || email !== verifiedEmailAddress) {
+          setEmailState('invalid', 'Verify your email address before sending the message.');
+          showStatusMessage('error', 'Your email address has not been verified. Please verify it first.');
+          return;
+        }
+
+        submitBtn.disabled = true;
+        const originalButton = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Sending Message...</span>';
+        feedbackBox.classList.add('hidden');
+        try {
+          await callContactApi({
+            action: 'sendMessage',
+            name,
+            email,
+            subject,
+            message,
+            verificationToken
+          });
+          showStatusMessage('success', 'Your message was sent successfully to Ishwor Gupta. A confirmation email has been sent to your inbox.');
+          document.getElementById('senderMessage').value = '';
+          contactForm.reset();
+          verifiedEmailAddress = '';
+          verificationToken = '';
+          pendingOtpEmail = '';
+          setEmailState('invalid', 'Enter a valid email address, then verify it before sending a message.');
+        } catch (error) {
+          showStatusMessage('error', error.message);
+        } finally {
+          submitBtn.disabled = !verificationToken;
+          submitBtn.innerHTML = originalButton;
+        }
+      });
+
+      setEmailState('invalid', 'Enter a valid email address, then click Verify Email.');
+      
       // 6. Scroll Reveal Observer
       const revealEls = document.querySelectorAll('.reveal-section');
       if ('IntersectionObserver' in window) {
