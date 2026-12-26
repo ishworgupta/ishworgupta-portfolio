@@ -15,12 +15,31 @@ function doPost(e) {
 
     return json_({ success: false, message: 'Unsupported action.' });
   } catch (error) {
-    return json_({ success: false, message: 'Request could not be processed.' });
+    Logger.log('Contact API error: ' + error);
+    return json_({
+      success: false,
+      message: 'The email service could not complete the request. Check Apps Script authorization and deploy the latest version.'
+    });
   }
 }
 
 function doGet() {
-  return json_({ success: true, service: 'Ishwor Gupta Portfolio Contact API' });
+  return json_({
+    success: true,
+    service: 'Ishwor Gupta Portfolio Contact API',
+    status: 'online'
+  });
+}
+
+// Run this once from the Apps Script editor to authorize and test MailApp.
+// It sends a test email to the portfolio owner's own address.
+function testMailPermission() {
+  MailApp.sendEmail(
+    OWNER_EMAIL,
+    'Portfolio contact backend test',
+    'MailApp authorization is working. The contact backend can send email.'
+  );
+  return 'Test email sent to ' + OWNER_EMAIL;
 }
 
 function sendOtp_(data) {
@@ -34,6 +53,10 @@ function sendOtp_(data) {
   const cooldownKey = 'cooldown:' + digest_(email);
   if (cache.get(cooldownKey)) {
     return { success: false, message: 'Please wait one minute before requesting another code.' };
+  }
+
+  if (MailApp.getRemainingDailyQuota() < 1) {
+    return { success: false, message: 'The email sending limit has been reached for today. Please try again tomorrow.' };
   }
 
   const otp = String(Math.floor(100000 + Math.random() * 900000));
@@ -95,6 +118,10 @@ function sendMessage_(data) {
 
   if (!isValidEmail_(email) || !name || !message || !token) {
     return { success: false, message: 'Complete all fields and verify your email first.' };
+  }
+
+  if (MailApp.getRemainingDailyQuota() < 2) {
+    return { success: false, message: 'There is not enough email quota to deliver the message and its confirmation today.' };
   }
 
   const cache = CacheService.getScriptCache();
