@@ -1276,21 +1276,31 @@
 
       function validateEmail(value) {
         const email = value.trim().toLowerCase();
-        return /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email) ? email : '';
+        return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? email : '';
       }
 
       async function callContactApi(payload) {
         if (!CONTACT_API_URL || CONTACT_API_URL.includes('PASTE_CLOUDFLARE')) {
           throw new Error('The contact service has not been connected yet. Please try again later.');
         }
-        const response = await fetch(CONTACT_API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        const result = await response.json();
+        let response;
+        try {
+          response = await fetch(CONTACT_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+        } catch (networkError) {
+          throw new Error('Could not connect to the contact server. Please check your internet connection and try again.');
+        }
+        let result;
+        try {
+          result = await response.json();
+        } catch (parseError) {
+          throw new Error('The contact server returned an unexpected response. Please try again later.');
+        }
         if (!response.ok || !result.success) {
-          throw new Error(result.message || 'The request could not be completed.');
+          throw new Error(result.message || 'The request could not be completed. (HTTP ' + response.status + ')');
         }
         return result;
       }
@@ -1320,6 +1330,7 @@
           showToast('Verification code sent.');
         } catch (error) {
           setEmailState('invalid', error.message);
+          showStatusMessage('error', error.message);
         } finally {
           sendOtpBtn.innerHTML = '<i class="fa-solid fa-shield-halved mr-1"></i>Verify Email';
           sendOtpBtn.disabled = false;
@@ -1343,7 +1354,7 @@
       confirmOtpBtn.addEventListener('click', async () => {
         const email = validateEmail(senderEmailInput.value);
         const otp = otpCodeInput.value.trim();
-        if (!email || email !== pendingOtpEmail || !/^\\d{6}$/.test(otp)) {
+        if (!email || email !== pendingOtpEmail || !/^\d{6}$/.test(otp)) {
           otpFeedbackText.className = 'text-xs font-bold text-red-700';
           otpFeedbackText.textContent = 'Enter the 6-digit code sent to the same email address.';
           return;
@@ -1361,6 +1372,7 @@
         } catch (error) {
           otpFeedbackText.className = 'text-xs font-bold text-red-700';
           otpFeedbackText.textContent = error.message;
+          showStatusMessage('error', error.message);
         } finally {
           confirmOtpBtn.disabled = false;
           confirmOtpBtn.innerHTML = '<i class="fa-solid fa-check mr-1"></i>Confirm Email';
