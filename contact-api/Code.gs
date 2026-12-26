@@ -43,7 +43,7 @@ function sendOtp_(data) {
   cache.put(cooldownKey, '1', SEND_COOLDOWN_SECONDS);
   cache.remove('verified:' + emailKey);
 
-  GmailApp.sendEmail(
+  MailApp.sendEmail(
     email,
     'Your email verification code | Ishwor Gupta Portfolio',
     'Hello ' + name + ',\n\nYour 6-digit verification code is: ' + otp +
@@ -114,8 +114,8 @@ function sendMessage_(data) {
     'Subject: ' + subject + '\n\n' +
     'Message:\n' + message;
 
-  GmailApp.sendEmail(OWNER_EMAIL, safeSubject, body, { replyTo: email, name: 'Ishwor Gupta Portfolio' });
-  GmailApp.sendEmail(
+  MailApp.sendEmail(OWNER_EMAIL, safeSubject, body, { replyTo: email, name: 'Ishwor Gupta Portfolio' });
+  MailApp.sendEmail(
     email,
     'Your message was sent | Ishwor Gupta',
     'Hello ' + name + ',\n\nYour verified message has been delivered to Ishwor Gupta. A copy is included below.\n\n' +
