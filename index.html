@@ -1405,7 +1405,7 @@
         submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Sending Message...</span>';
         feedbackBox.classList.add('hidden');
         try {
-          await callContactApi({
+          const result = await callContactApi({
             action: 'sendMessage',
             name,
             email,
@@ -1413,7 +1413,9 @@
             message,
             verificationToken
           });
-          showStatusMessage('success', 'Your message was sent successfully to Ishwor Gupta. A confirmation email has been sent to your inbox.');
+          const successMessage = result.archiveWarning || result.message ||
+            'Your message was delivered successfully.';
+          showStatusMessage('success', successMessage);
           document.getElementById('senderMessage').value = '';
           contactForm.reset();
           verifiedEmailAddress = '';
