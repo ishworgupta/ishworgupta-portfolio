@@ -22,12 +22,14 @@ Use the personal Google account `guptaishwor949@gmail.com`.
 4. Enable **Show "appsscript.json" manifest file in editor**.
 5. Return to the editor. Open `appsscript.json`, replace its contents with the repository file [appsscript.json](./appsscript.json), and save.
 6. Save all files.
-7. Select **Deploy → New deployment → Web app**.
-8. Set **Execute as** to **Me**.
-9. Set **Who has access** to **Anyone**, if Google offers that option.
-10. Select **Deploy**. When Google asks for permission, review the requested permission. This script requests permission to send email only; it does not read your Gmail inbox.
-11. If Google shows **Google hasn't verified this app**, this is an unverified-app warning, not a deployment success message. Since you created this script for your own use, choose **Advanced → Go to Portfolio Contact Backend (unsafe)** only after confirming that the project contains the code from this repository. Then review and allow the email-sending permission.
-12. Copy the Web app URL ending in `/exec`. Keep it private.
+7. In the function selector, choose `testMailPermission` and click **Run**. Approve the Google permission request after checking that the script is the code from this repository. This sends one test email to your own address, `guptaishwor949@gmail.com`.
+8. Confirm that the test email arrives. If the function fails, open **Executions** in Apps Script and inspect the error.
+9. Select **Deploy → Manage deployments**. Edit the existing Web App deployment, choose **New version**, and deploy it. (Editing the source code alone does not update an already deployed version.)
+10. Set **Execute as** to **Me**.
+11. Set **Who has access** to **Anyone**, if Google offers that option.
+12. Select **Deploy**. When Google asks for permission, review the requested permission. This script requests permission to send email only; it does not read your Gmail inbox.
+13. If Google shows **Google hasn't verified this app**, proceed only after confirming the project contains the code from this repository. Then review and allow the email-sending permission.
+14. Copy the Web app URL ending in `/exec`. Keep it private.
 
 If **Anyone** is unavailable or Google blocks deployment, do not try to bypass an organisation's policy. Send the exact error text or a screenshot so the deployment setting can be diagnosed.
 
@@ -44,7 +46,7 @@ The Worker has already been deployed to your connected Cloudflare account.
 
 The portfolio frontend has been updated to remove EmailJS and Web3Forms. It now calls the deployed Worker URL above. The frontend URL has already been committed to `index.html`.
 
-GitHub Pages should publish the update automatically if the repository's Pages deployment is enabled. After the site refreshes, test by requesting an OTP, entering the received code, and sending a test message.
+GitHub Pages should publish the update automatically if the repository's Pages deployment is enabled. After the site refreshes, hard-refresh the page (Ctrl + Shift + R). Test by requesting an OTP, entering the received code, and sending a test message. The email address validator and OTP validator are included in the current frontend fix.
 
 Do not send passwords, Google verification codes, or private account tokens.
 
