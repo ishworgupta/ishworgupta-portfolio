@@ -12,27 +12,21 @@ This backend verifies a visitor's email on the server before accepting a contact
 
 The code is stored in Apps Script CacheService. A new code can be requested once per minute. The verification token expires after 10 minutes and can be used once.
 
-## Step A: Set up Google Apps Script
+## Step A: Update Google Apps Script
 
-Use the personal Google account `guptaishwor949@gmail.com`.
+The Web App has already been created. Update that same project so the deployed version uses the latest code.
 
-1. Open https://script.google.com/ and create a project named **Portfolio Contact Backend**.
-2. Open the repository file [Code.gs](./Code.gs), copy all its contents, and replace the starter code in Apps Script.
-3. In Apps Script, open **Project Settings** (gear icon).
-4. Enable **Show "appsscript.json" manifest file in editor**.
-5. Return to the editor. Open `appsscript.json`, replace its contents with the repository file [appsscript.json](./appsscript.json), and save.
-6. Save all files.
-7. In the function selector, choose `testMailPermission` and click **Run**. Approve the Google permission request after checking that the script is the code from this repository. This sends one test email to your own address, `guptaishwor949@gmail.com`.
-8. Confirm that the test email arrives. If the function fails, open **Executions** in Apps Script and inspect the error.
-9. Select **Deploy → Manage deployments**. Edit the existing Web App deployment, choose **New version**, and deploy it. (Editing the source code alone does not update an already deployed version.)
-10. Set **Execute as** to **Me**.
-11. Set **Who has access** to **Anyone**, if Google offers that option.
-12. Select **Deploy**. When Google asks for permission, review the requested permission. This script requests permission to send email only; it does not read your Gmail inbox.
-13. If Google shows **Google hasn't verified this app**, proceed only after confirming the project contains the code from this repository. Then review and allow the email-sending permission.
-14. Copy the Web app URL ending in `/exec`. Keep it private.
+1. Sign in to https://script.google.com/ using `guptaishwor949@gmail.com`.
+2. Open your existing **Portfolio Contact Backend** project.
+3. Replace all contents of `Code.gs` with the latest code in this repository: [Code.gs](./Code.gs).
+4. In Project Settings, make sure **Show "appsscript.json" manifest file in editor** is enabled. Open `appsscript.json`, replace its contents with [appsscript.json](./appsscript.json), and save.
+5. In the function selector, choose `testMailPermission` and click **Run**. Review the code and approve the email-sending permission. This sends one test email to your own address, `guptaishwor949@gmail.com`.
+6. Confirm that the test email arrives. If it fails, open **Executions** and inspect the error.
+7. Select **Deploy → Manage deployments**. Edit the existing Web App deployment, choose **New version**, and deploy it.
+8. Keep **Execute as: Me** and **Who has access: Anyone** (if Google offers that option).
+9. The existing `/exec` URL should remain the same when you update that deployment. The Cloudflare Worker already stores this URL as the `GAS_WEB_APP_URL` secret, so you do not need to change the Worker secret.
 
-If **Anyone** is unavailable or Google blocks deployment, do not try to bypass an organisation's policy. Send the exact error text or a screenshot so the deployment setting can be diagnosed.
-
+If Google shows an unverified-app warning, proceed only after confirming that the project contains the code from this repository. If Google blocks public access or the deployment, do not bypass the restriction.
 ## Step B: Set up the Cloudflare Worker
 
 The Worker has already been deployed to your connected Cloudflare account.
