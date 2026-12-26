@@ -50,8 +50,22 @@
       <div class="row">
         <div><label for="statusFilter">Filter status</label>
           <select id="statusFilter">
-            <option value="all">All inquiries</option><option value="new">New</option>
+            <option value="all">All statuses</option><option value="new">New</option>
             <option value="read">Read</option><option value="replied">Replied</option><option value="archived">Archived</option>
+          </select>
+        </div>
+        <div><label for="categoryFilter">Filter category</label>
+          <select id="categoryFilter">
+            <option value="all">All categories</option>
+            <option value="Industry / Business Inquiry">Industry / Business</option>
+            <option value="Internship / Job Opportunity">Internship / Job</option>
+            <option value="Project / Technical Collaboration">Project / Technical</option>
+            <option value="Professional Communication">Professional</option>
+            <option value="Mega Computing Club Inquiry">Mega Computing Club</option>
+            <option value="Workshop / Event / Partnership">Workshop / Event</option>
+            <option value="Academic / PU Notes / Study Query">Academic / PU Notes</option>
+            <option value="Mentorship / Volunteering">Mentorship / Volunteering</option>
+            <option value="General Inquiry / Other">General / Other</option>
           </select>
         </div>
         <button id="refreshBtn" type="button" class="secondary">Refresh</button>
@@ -59,7 +73,7 @@
     </div>
     <div id="tablePanel" class="panel table-wrap">
       <table>
-        <thead><tr><th>Received</th><th>Sender</th><th>Subject</th><th>Message</th><th>Status</th></tr></thead>
+        <thead><tr><th>Received</th><th>Sender</th><th>Category / Subject</th><th>Message</th><th>Status</th></tr></thead>
         <tbody id="inquiryRows"><tr><td colspan="5">Loading...</td></tr></tbody>
       </table>
     </div>
@@ -122,7 +136,11 @@
 
   function renderRows() {
     const filter = $('statusFilter').value;
-    const rows = currentRows.filter(row => filter === 'all' || row.status === filter);
+    const categoryFilter = $('categoryFilter').value;
+    const rows = currentRows.filter(row =>
+      (filter === 'all' || row.status === filter) &&
+      (categoryFilter === 'all' || row.subject === categoryFilter)
+    );
     $('countLabel').textContent = rows.length + ' shown, ' + currentRows.length + ' loaded (maximum 200)';
     if (!rows.length) {
       $('inquiryRows').innerHTML = '<tr><td colspan="5">No inquiries found.</td></tr>';
@@ -172,6 +190,7 @@
     catch (error) { notice(error.message, 'error'); }
   });
   $('statusFilter').addEventListener('change', renderRows);
+  $('categoryFilter').addEventListener('change', renderRows);
   $('inquiryRows').addEventListener('change', async (event) => {
     const id = event.target.dataset.statusId;
     if (!id) return;
