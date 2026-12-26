@@ -1,51 +1,52 @@
 # Portfolio contact form backend
 
-This folder contains the server-side email verification backend for the portfolio.
+This backend verifies a visitor's email on the server before accepting a contact message.
 
-## Email flow
+## What it does
 
-1. The visitor enters their name and email and requests an OTP.
-2. Google Apps Script generates a 6-digit code and sends it using the authorized Gmail account.
-3. The visitor submits the code. Apps Script validates it server-side, limits attempts, and returns a short-lived verification token.
-4. The visitor submits the message with that token. Apps Script consumes the token and sends the message to `guptaishwor949@gmail.com`.
-5. A confirmation email is sent to the visitor.
+1. Visitor enters name and email.
+2. Apps Script sends a 6-digit code to that email.
+3. Visitor enters the code. The server checks it, with a 10-minute expiry and five-attempt limit.
+4. After successful verification, the visitor sends the subject and message.
+5. The message is delivered to `guptaishwor949@gmail.com`, and a confirmation is sent to the visitor.
 
-OTP codes and verification tokens are stored server-side in Apps Script CacheService. Codes expire after 10 minutes. Five incorrect attempts invalidate a code. OTP requests have a 60-second cooldown. A verification token can be used once and expires after 10 minutes.
+The code is stored in Apps Script CacheService. A new code can be requested once per minute. The verification token expires after 10 minutes and can be used once.
 
-## 1. Create the Google Apps Script
+## Step A: Set up Google Apps Script
 
-1. Sign in to the Google account `guptaishwor949@gmail.com`.
-2. Open https://script.google.com/ and create a new project named `Portfolio Contact Backend`.
-3. Replace the starter code with the contents of `Code.gs`.
-4. Save the project.
-5. Select **Deploy → New deployment**.
-6. Choose **Web app**.
-7. Set **Execute as** to **Me**.
-8. Set **Who has access** to **Anyone**.
-9. Deploy and authorize the requested Gmail permissions using your own Google account.
-10. Copy the Web app URL ending in `/exec`. Never share your Google password or authorization code.
+Use the personal Google account `guptaishwor949@gmail.com`.
 
-The web app must execute as your account so GmailApp can send email from your Gmail address.
+1. Open https://script.google.com/ and create a project named **Portfolio Contact Backend**.
+2. Open the repository file [Code.gs](./Code.gs), copy all its contents, and replace the starter code in Apps Script.
+3. In Apps Script, open **Project Settings** (gear icon).
+4. Enable **Show "appsscript.json" manifest file in editor**.
+5. Return to the editor. Open `appsscript.json`, replace its contents with the repository file [appsscript.json](./appsscript.json), and save.
+6. Save all files.
+7. Select **Deploy → New deployment → Web app**.
+8. Set **Execute as** to **Me**.
+9. Set **Who has access** to **Anyone**, if Google offers that option.
+10. Select **Deploy**. When Google asks for permission, review the requested permission. This script requests permission to send email only; it does not read your Gmail inbox.
+11. If Google shows **Google hasn't verified this app**, this is an unverified-app warning, not a deployment success message. Since you created this script for your own use, choose **Advanced → Go to Portfolio Contact Backend (unsafe)** only after confirming that the project contains the code from this repository. Then review and allow the email-sending permission.
+12. Copy the Web app URL ending in `/exec`. Keep it private.
 
-## 2. Configure the Cloudflare Worker
+If **Anyone** is unavailable or Google blocks deployment, do not try to bypass an organisation's policy. Send the exact error text or a screenshot so the deployment setting can be diagnosed.
 
-Create a Worker named `portfolio-contact-api` in the Cloudflare account used for the domain.
+## Step B: Set up the Cloudflare Worker
 
-1. Paste the contents of `worker.js` as the Worker code.
-2. Add a Worker variable named `GAS_WEB_APP_URL` with the Apps Script Web app URL from step 1. It is an endpoint URL, not your Google password.
-3. Deploy the Worker.
-4. In Worker Settings → Domains & Routes, enable a workers.dev URL or bind a custom hostname such as `contact-api.ishworgupta.com.np`.
-5. Test the endpoint with a POST request before connecting the public form.
+1. In Cloudflare, open **Workers & Pages** and create a Worker named `portfolio-contact-api`.
+2. Replace its starter code with the contents of [worker.js](./worker.js).
+3. In Worker settings, add the variable `GAS_WEB_APP_URL` and set its value to the Apps Script `/exec` URL.
+4. Deploy the Worker.
+5. Copy the Worker URL (for example, its `workers.dev` URL). A custom hostname is optional.
 
-The Worker provides CORS handling for the static GitHub Pages site. Apps Script handles all OTP generation, validation, expiry, rate limiting, and Gmail delivery.
+## Step C: Connect the website
 
-## 3. Connect the portfolio
+The public website has not yet been switched to this backend. Its current contact-form JavaScript still uses the old EmailJS/Web3Forms flow. The frontend must be updated with the Worker URL before the new OTP system can work.
 
-After the Apps Script deployment and Worker URL are available, configure the frontend API URL and replace the old browser-generated OTP flow. Do not put Gmail credentials, OTP values, or verification secrets in the public HTML.
+After Steps A and B, provide the Apps Script `/exec` URL and Worker URL. Do not send passwords, Google verification codes, or private account tokens.
 
-## Security notes
+## Notes
 
-- Do not put your Gmail password, Google OAuth token, or Apps Script authorization details in GitHub.
-- Keep the Apps Script deployment set to execute as you.
-- Do not bypass the server-side OTP check.
-- If you change the Apps Script code after deployment, create a new deployment version or update the existing deployment.
+- The Apps Script project must execute as the owner so it can send mail from the owner's account.
+- The manifest requests only `https://www.googleapis.com/auth/script.send_mail`; it does not request Gmail inbox access.
+- If the Apps Script code changes after deployment, update the deployment to a new version.
