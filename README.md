@@ -1,35 +1,65 @@
-# Ishwor Gupta — Portfolio
+# Ishwor Gupta | Portfolio
 
-Personal portfolio and academic profile website of **Ishwor Gupta**, a 2nd-year Bachelor of Computer Engineering student at **Mega College of Engineering** (affiliated with **Purbanchal University**), **Class Representative (CR)**, and **Vice President of Mega Computing Club**.
+Personal portfolio and academic profile website for Ishwor Gupta, a Bachelor of Computer Engineering student at Mega College of Engineering, affiliated with Purbanchal University.
 
-## About
+## Website and source
 
-This single-page portfolio presents my academic background, programming and leadership interests, student resource platform, campus roles, printable resume, and contact options.
+- Portfolio: https://ishworgupta.com.np/
+- Source code: https://github.com/ishworgupta/ishworgupta-portfolio
+- PU Computer Engineering Notes (Blogger): https://pucomputerengineeringnotes.blogspot.com/
 
-## Highlights & Features
+The Blogspot address is the direct Blogger publishing address. A custom Notes domain may be configured separately.
 
-- **Hero & Profile Card:** Features role typing transitions, quick navigation, social links, and a profile photo frame (`profile.png` with fallback to `profile.jpg`).
-- **About Me & Education:** Covers 2nd-year B.E. Computer Engineering studies at Mega College of Engineering under Purbanchal University.
-- **Filterable Skills:** Interactive filtering across **All Skills**, **Technical** (HTML, Python, C Programming, C++, Web Development, Problem Solving), and **Leadership** (Leadership, Project Management, Social Media Management).
-- **Featured Project — PU Computer Engineering Notes:** Highlights the student notes portal ([notes.ishworgupta.com.np](https://notes.ishworgupta.com.np/)) with an expandable portal structure preview.
-- **Leadership & Campus Roles:** Details responsibilities as Vice President of Mega Computing Club, Class Representative (CR), and Social Media Handler for student platforms.
-- **Printable Resume Modal:** Includes a built-in resume view with print / Save as PDF support.
-- **Contact & Collaboration:** One-click email copy buttons, direct phone link, social links, and a contact form (`mailto:` trigger).
+## Website features
 
-## Built With
+- Responsive single-page portfolio
+- About, education, skills, projects, and leadership sections
+- Filterable skill categories
+- Resume modal with browser print / Save as PDF
+- Social and project links
+- Contact form with email verification (OTP) before message submission
+- Contact backend using a Cloudflare Worker and Google Apps Script
+- GitHub Actions deployment to GitHub Pages
 
-- **HTML5** & **Tailwind CSS** (CDN)
-- **JavaScript** (interactive filtering, modal/drawer toggles, clipboard helper, scroll reveal)
-- **Font Awesome** (icons)
+## Contact form architecture
 
-## Links & Contact
+The browser sends requests to the Cloudflare Worker. The Worker forwards requests to the Google Apps Script web app, which handles OTP verification and email delivery.
 
-- **GitHub:** [github.com/ishworgupta](https://github.com/ishworgupta)
-- **LinkedIn:** [linkedin.com/in/ishwor-gupta-02989a3b2](https://www.linkedin.com/in/ishwor-gupta-02989a3b2-02989a3b2)
-- **PU Computer Engineering Notes Blog:** [notes.ishworgupta.com.np](https://notes.ishworgupta.com.np/)
-- **Facebook:** [facebook.com/ishworgupta949](https://www.facebook.com/ishworgupta949)
-- **Instagram:** [instagram.com/ishworgupta949](https://www.instagram.com/ishworgupta949/)
-- **Personal Email:** `guptaishwor949@gmail.com`
-- **Club Email:** `megacomputingclub@gmail.com`
-- **College Email:** `megaengineeringcollege@gmail.com`
-- **Phone / WhatsApp:** `+977-9821779792`
+The contact flow supports:
+- Sending a six-digit email verification code
+- Verifying the code before accepting a message
+- Sending the verified inquiry to the site owner's inbox
+- Sending a visitor confirmation email when the mail service accepts it
+
+Do not place deployment secrets, Apps Script URLs, API tokens, or credentials in this repository.
+
+## Technology
+
+- HTML5
+- Tailwind CSS (CDN)
+- Vanilla JavaScript
+- Font Awesome
+- Cloudflare Workers
+- Google Apps Script MailApp
+- GitHub Pages / GitHub Actions
+
+## Deployment
+
+The production site is deployed from the `main` branch through GitHub Actions.
+
+Review deployment status on the [GitHub Actions page](https://github.com/ishworgupta/ishworgupta-portfolio/actions).
+
+## Related links
+
+- GitHub: https://github.com/ishworgupta
+- LinkedIn: https://www.linkedin.com/in/ishwor-gupta-02989a3b2
+- PU Computer Engineering Notes: https://pucomputerengineeringnotes.blogspot.com/
+- Facebook: https://www.facebook.com/ishworgupta949
+- Instagram: https://www.instagram.com/ishworgupta949/
+
+## Maintenance notes
+
+- Keep personal contact details and service credentials out of source control.
+- Test OTP and contact submission after changing the Apps Script deployment or Worker.
+- Verify the custom domain and HTTPS after DNS changes.
+- Keep the Notes blog and portfolio as separate projects.
