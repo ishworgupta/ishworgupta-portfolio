@@ -12,7 +12,7 @@ async function saveInquiryToSupabase(env, data) {
     return { configured: false, saved: false };
   }
 
-  const baseUrl = env.SUPABASE_URL.replace(/\\/$/, '');
+  const baseUrl = env.SUPABASE_URL.endsWith('/') ? env.SUPABASE_URL.slice(0, -1) : env.SUPABASE_URL;
   const response = await fetch(baseUrl + '/rest/v1/contact_inquiries', {
     method: 'POST',
     headers: {
