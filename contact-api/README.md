@@ -33,23 +33,18 @@ If **Anyone** is unavailable or Google blocks deployment, do not try to bypass a
 
 ## Step B: Set up the Cloudflare Worker
 
-1. In Cloudflare, open **Workers & Pages** and create a Worker named `portfolio-contact-api`.
-2. Replace its starter code with the contents of [worker.js](./worker.js).
-3. In Worker settings, add the variable `GAS_WEB_APP_URL` and set its value to the Apps Script `/exec` URL.
-4. Deploy the Worker.
-5. Copy the Worker URL (for example, its `workers.dev` URL). A custom hostname is optional.
+The Worker has already been deployed to your connected Cloudflare account.
+
+- Worker name: `ishwor-portfolio-contact-api`
+- Worker URL: `https://ishwor-portfolio-contact-api.guptaishwor949.workers.dev`
+- The Apps Script URL is stored in the Worker as the secret `GAS_WEB_APP_URL`. Do not add it to frontend JavaScript or publish it in the repository.
+- The Worker allows requests from `https://ishworgupta.com.np` and `https://www.ishworgupta.com.np`.
 
 ## Step C: Connect the website
 
-The portfolio frontend has now been updated to remove EmailJS and Web3Forms. It uses the server-side OTP API. The only remaining frontend setting is the Worker URL.
+The portfolio frontend has been updated to remove EmailJS and Web3Forms. It now calls the deployed Worker URL above. The frontend URL has already been committed to `index.html`.
 
-After deploying the Worker:
-
-1. Open the repository file `index.html`.
-2. Find `const CONTACT_API_URL = 'PASTE_CLOUDFLARE_WORKER_URL_HERE';`.
-3. Replace the placeholder with your deployed Worker URL, including `https://` (for example, your actual `workers.dev` URL).
-4. Commit the change. GitHub Pages will publish the updated site.
-5. Test by requesting an OTP, entering the received code, and sending a test message.
+GitHub Pages should publish the update automatically if the repository's Pages deployment is enabled. After the site refreshes, test by requesting an OTP, entering the received code, and sending a test message.
 
 Do not send passwords, Google verification codes, or private account tokens.
 
