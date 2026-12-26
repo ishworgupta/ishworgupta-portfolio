@@ -1,10 +1,11 @@
-const ALLOWED_ORIGIN = 'https://ishworgupta.com.np';
+const ALLOWED_ORIGINS = new Set(['https://ishworgupta.com.np', 'https://www.ishworgupta.com.np']);
 
 export default {
   async fetch(request, env) {
     const origin = request.headers.get('Origin') || '';
+    const allowedOrigin = ALLOWED_ORIGINS.has(origin) ? origin : 'https://ishworgupta.com.np';
     const cors = {
-      'Access-Control-Allow-Origin': ALLOWED_ORIGIN,
+      'Access-Control-Allow-Origin': allowedOrigin,
       'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type',
       'Access-Control-Max-Age': '86400',
@@ -12,11 +13,11 @@ export default {
     };
 
     if (request.method === 'OPTIONS') {
-      if (origin !== ALLOWED_ORIGIN) return new Response(null, { status: 403 });
+      if (!ALLOWED_ORIGINS.has(origin)) return new Response(null, { status: 403 });
       return new Response(null, { status: 204, headers: cors });
     }
 
-    if (origin && origin !== ALLOWED_ORIGIN) {
+    if (origin && !ALLOWED_ORIGINS.has(origin)) {
       return new Response(JSON.stringify({ success: false, message: 'Origin not allowed.' }), {
         status: 403,
         headers: { ...cors, 'Content-Type': 'application/json' }
